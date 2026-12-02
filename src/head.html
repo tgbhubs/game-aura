@@ -211,6 +211,60 @@ table.t td.n,table.t th.n{text-align:right}
 .empty{text-align:center;color:var(--mut);padding:22px 8px;font-size:14px}
 /* ===== Placa! ===== */
 #ov.pl{overflow:hidden}
+/* ===== Super Aura ===== */
+#ov.sa .pmesa{gap:8px}
+.sa-pill{background:linear-gradient(135deg,#F5C542,#B8860B);color:#14235E}
+.sa-tempo{margin-left:8px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.1);border-radius:99px;padding:3px 9px}
+.sa-tempo .urg,.sa-vez.urg{color:#FFB25E}
+.sa-c{--g:#2F7FE0;width:min(270px,78vw);background:#fff;color:#14235E;border-radius:16px;border:3px solid var(--g);overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;flex-direction:column;font-family:'Montserrat',sans-serif}
+.sa-c .sa-h,.sa-m .sa-h{background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:6px 10px}
+.sa-cod{flex:none;background:#fff;color:var(--g);font-weight:900;border-radius:8px;padding:1px 7px;font-size:13px;line-height:1.4}
+.sa-c .sa-h b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-c .sa-f{background:linear-gradient(180deg,#EEF3FB,#fff);aspect-ratio:300/125;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sa-f img{width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block}
+.sa-at{display:flex;flex-direction:column;padding:4px 6px 6px;gap:3px}
+.sa-a{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:#F2F4FA;border-radius:9px;padding:7px 10px;font:inherit;color:inherit;text-align:left;width:100%}
+.sa-a span{font-size:13px;font-weight:600}
+.sa-a i{font-style:normal;font-size:10px;font-weight:700;color:#7A849E;margin-left:2px}
+.sa-a b{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+button.sa-a{cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(236,112,0,.45);background:#FFF4E8;transition:transform .1s,background .1s}
+button.sa-a:active{transform:scale(.97);background:#FFE0BD}
+.sa-a.on{background:var(--g);color:#fff}.sa-a.on i{color:#fff}
+.sa-c.sup,.sa-m.sup{border-color:#D4A017;background:linear-gradient(160deg,#FFF8E1,#fff 40%)}
+.sa-c.sup .sa-h,.sa-m.sup .sa-h{background:linear-gradient(90deg,#B8860B,#F5C542,#B8860B)}
+.sa-c.sup .sa-cod,.sa-m.sup .sa-cod{color:#B8860B}
+.sa-sup{background:linear-gradient(90deg,#B8860B,#F5C542,#B8860B);color:#14235E;font-weight:900;font-size:12px;text-align:center;padding:5px 6px;letter-spacing:.02em}
+.sa-m{--g:#2F7FE0;width:96px;background:#fff;color:#14235E;border-radius:10px;border:2px solid var(--g);overflow:hidden;display:flex;flex-direction:column;font-family:'Montserrat',sans-serif;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.sa-m .sa-h{padding:3px 5px;gap:4px}
+.sa-m .sa-h b{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-m .sa-cod{font-size:10px;padding:0 4px;border-radius:5px}
+.sa-m .sa-f{aspect-ratio:300/150;background:#EEF3FB;overflow:hidden}
+.sa-m .sa-v{font-size:12.5px;font-weight:900;text-align:center;padding:3px 2px;font-variant-numeric:tabular-nums}
+.sa-leque{display:flex;flex:none;padding:6px 4px 2px 0}
+.sa-leque .sa-m{width:52px;border-width:1.5px}
+.sa-leque .sa-m .sa-h b,.sa-leque .sa-m .sa-v{display:none}
+.sa-leque .sa-m+.sa-m{margin-left:-20px}
+.sa-leque .sa-m:nth-child(1){transform:rotate(-10deg)}.sa-leque .sa-m:nth-child(2){position:relative;z-index:1}.sa-leque .sa-m:nth-child(3){transform:rotate(10deg)}
+.sa-rk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.pop.fora{opacity:.45}
+.sa-rev{flex:none;background:rgba(255,255,255,.05);border-radius:14px;padding:6px 6px 8px}
+.sa-revc{display:flex;justify-content:center;gap:8px;margin-top:5px;overflow-x:auto;scrollbar-width:none}
+.sa-rj{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;transition:opacity .2s}
+.sa-rj span{max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.sa-rj.perdeu{opacity:.55}
+.sa-rj.ganhou .sa-m{box-shadow:0 0 0 3px #F5C542,0 6px 16px rgba(245,197,66,.45)}
+.sa-rj.ganhou span{color:#F5C542;font-weight:800;opacity:1}
+.sa-rj.empatou .sa-m{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.sa-rev.nova .sa-rj{animation:saEntra .45s cubic-bezier(.2,.9,.3,1.2) both}
+.sa-rev.nova .sa-rj:nth-child(2){animation-delay:.08s}.sa-rev.nova .sa-rj:nth-child(3){animation-delay:.16s}.sa-rev.nova .sa-rj:nth-child(4){animation-delay:.24s}
+@keyframes saEntra{from{opacity:0;transform:translateY(-18px) rotateY(80deg)}to{opacity:1;transform:none}}
+.sa-monte{display:inline-block;background:rgba(255,255,255,.12);border-radius:99px;padding:1px 8px;margin-left:4px;font-size:11.5px;font-weight:700}
+.sa-minha{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.sa-pilha{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.sa-vez{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}
+.sa-ini .sa-leque .sa-m{width:44px}
+@media (max-height:900px){.sa-c .sa-f{aspect-ratio:300/92}.sa-c .sa-h{padding:4px 10px}.sa-sup{padding:3px 6px}.sa-a{padding:5px 9px}.sa-at{gap:2px}.sa-m{width:82px}.sa-m .sa-f{aspect-ratio:300/120}#ov.sa .pop{padding:5px 6px}#ov.sa .pop .av{width:28px;height:28px}}
+@media (max-height:720px){.sa-c .sa-f{aspect-ratio:300/80}.sa-rev .sa-f{display:none}}
 .pmesa{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px, env(safe-area-inset-left));position:relative;overflow:hidden}
 .ptopo{display:flex;align-items:center;justify-content:space-between}
 .pc{--w:58px;width:var(--w);height:calc(var(--w) * 1.48);flex:none;border-radius:calc(var(--w) * .16);border:3px solid #fff;position:relative;padding:0;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.28);font-family:'Montserrat',sans-serif;transition:transform .15s,opacity .15s;overflow:hidden}

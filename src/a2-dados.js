@@ -169,7 +169,7 @@ var PLACA_MIN = 5;
 // ranking e conquistas do Placa! (separados do quiz e da corrida)
 function calcPlaca(tid) {
   var lista = Object.keys(D.partidas).map(function (k) { return D.partidas[k]; })
-    .filter(function (p) { return p.temporadaId === tid; }).sort(function (a, b) { return a.fimEm - b.fimEm; });
+    .filter(function (p) { return p.temporadaId === tid && p.tipo !== 'super'; }).sort(function (a, b) { return a.fimEm - b.fimEm; });
   var por = {}, badges = {}, seq = {}, multas = {};
   function add(uid, tipo, p) { (badges[uid] = badges[uid] || []).push({ tipo: tipo, rid: 'placa|' + p.mesaId, n: null, tid: tid }); }
   lista.forEach(function (p) {
@@ -192,6 +192,23 @@ function calcPlaca(tid) {
   arr.sort(function (a, b) { return (b.elegivel - a.elegivel) || b.vitorias - a.vitorias || b.taxa - a.taxa || b.partidas - a.partidas || (a.ap || '').localeCompare(b.ap || ''); });
   var pos = 0; arr.forEach(function (x, i) { x.pos = x.elegivel ? ((i > 0 && arr[i - 1].elegivel && arr[i - 1].vitorias === x.vitorias && arr[i - 1].taxa === x.taxa) ? arr[i - 1].pos : i + 1) : null; });
   return { ranking: arr, badges: badges, partidas: lista };
+}
+
+// ranking do Super Aura na temporada (partidas contra pessoas)
+function calcSuper(tid) {
+  var por = {};
+  Object.keys(D.partidas).forEach(function (k) {
+    var p = D.partidas[k]; if (p.tipo !== 'super' || p.temporadaId !== tid) return;
+    (p.jogadores || []).forEach(function (j) {
+      if (j.bot) return;
+      var x = por[j.uid] = por[j.uid] || { uid: j.uid, ap: j.ap, nm: j.nm, a: j.a, partidas: 0, vitorias: 0 };
+      x.partidas++; if (p.vencedor === j.uid) x.vitorias++;
+    });
+  });
+  var arr = Object.keys(por).map(function (k) { return por[k]; });
+  arr.sort(function (a, b) { return b.vitorias - a.vitorias || a.partidas - b.partidas || (a.ap || '').localeCompare(b.ap || ''); });
+  arr.forEach(function (x, i) { var p = arr[i - 1]; x.pos = p && p.vitorias === x.vitorias && p.partidas === x.partidas ? p.pos : i + 1; });
+  return arr;
 }
 
 function linhasRodada(placar, k) {

@@ -211,6 +211,60 @@ table.t td.n,table.t th.n{text-align:right}
 .empty{text-align:center;color:var(--mut);padding:22px 8px;font-size:14px}
 /* ===== Placa! ===== */
 #ov.pl{overflow:hidden}
+/* ===== Super Aura ===== */
+#ov.sa .pmesa{gap:8px}
+.sa-pill{background:linear-gradient(135deg,#F5C542,#B8860B);color:#14235E}
+.sa-tempo{margin-left:8px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.1);border-radius:99px;padding:3px 9px}
+.sa-tempo .urg,.sa-vez.urg{color:#FFB25E}
+.sa-c{--g:#2F7FE0;width:min(270px,78vw);background:#fff;color:#14235E;border-radius:16px;border:3px solid var(--g);overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;flex-direction:column;font-family:'Montserrat',sans-serif}
+.sa-c .sa-h,.sa-m .sa-h{background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:6px 10px}
+.sa-cod{flex:none;background:#fff;color:var(--g);font-weight:900;border-radius:8px;padding:1px 7px;font-size:13px;line-height:1.4}
+.sa-c .sa-h b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-c .sa-f{background:linear-gradient(180deg,#EEF3FB,#fff);aspect-ratio:300/125;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sa-f img{width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block}
+.sa-at{display:flex;flex-direction:column;padding:4px 6px 6px;gap:3px}
+.sa-a{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:#F2F4FA;border-radius:9px;padding:7px 10px;font:inherit;color:inherit;text-align:left;width:100%}
+.sa-a span{font-size:13px;font-weight:600}
+.sa-a i{font-style:normal;font-size:10px;font-weight:700;color:#7A849E;margin-left:2px}
+.sa-a b{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+button.sa-a{cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(236,112,0,.45);background:#FFF4E8;transition:transform .1s,background .1s}
+button.sa-a:active{transform:scale(.97);background:#FFE0BD}
+.sa-a.on{background:var(--g);color:#fff}.sa-a.on i{color:#fff}
+.sa-c.sup,.sa-m.sup{border-color:#D4A017;background:linear-gradient(160deg,#FFF8E1,#fff 40%)}
+.sa-c.sup .sa-h,.sa-m.sup .sa-h{background:linear-gradient(90deg,#B8860B,#F5C542,#B8860B)}
+.sa-c.sup .sa-cod,.sa-m.sup .sa-cod{color:#B8860B}
+.sa-sup{background:linear-gradient(90deg,#B8860B,#F5C542,#B8860B);color:#14235E;font-weight:900;font-size:12px;text-align:center;padding:5px 6px;letter-spacing:.02em}
+.sa-m{--g:#2F7FE0;width:96px;background:#fff;color:#14235E;border-radius:10px;border:2px solid var(--g);overflow:hidden;display:flex;flex-direction:column;font-family:'Montserrat',sans-serif;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.sa-m .sa-h{padding:3px 5px;gap:4px}
+.sa-m .sa-h b{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-m .sa-cod{font-size:10px;padding:0 4px;border-radius:5px}
+.sa-m .sa-f{aspect-ratio:300/150;background:#EEF3FB;overflow:hidden}
+.sa-m .sa-v{font-size:12.5px;font-weight:900;text-align:center;padding:3px 2px;font-variant-numeric:tabular-nums}
+.sa-leque{display:flex;flex:none;padding:6px 4px 2px 0}
+.sa-leque .sa-m{width:52px;border-width:1.5px}
+.sa-leque .sa-m .sa-h b,.sa-leque .sa-m .sa-v{display:none}
+.sa-leque .sa-m+.sa-m{margin-left:-20px}
+.sa-leque .sa-m:nth-child(1){transform:rotate(-10deg)}.sa-leque .sa-m:nth-child(2){position:relative;z-index:1}.sa-leque .sa-m:nth-child(3){transform:rotate(10deg)}
+.sa-rk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.pop.fora{opacity:.45}
+.sa-rev{flex:none;background:rgba(255,255,255,.05);border-radius:14px;padding:6px 6px 8px}
+.sa-revc{display:flex;justify-content:center;gap:8px;margin-top:5px;overflow-x:auto;scrollbar-width:none}
+.sa-rj{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;transition:opacity .2s}
+.sa-rj span{max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.sa-rj.perdeu{opacity:.55}
+.sa-rj.ganhou .sa-m{box-shadow:0 0 0 3px #F5C542,0 6px 16px rgba(245,197,66,.45)}
+.sa-rj.ganhou span{color:#F5C542;font-weight:800;opacity:1}
+.sa-rj.empatou .sa-m{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.sa-rev.nova .sa-rj{animation:saEntra .45s cubic-bezier(.2,.9,.3,1.2) both}
+.sa-rev.nova .sa-rj:nth-child(2){animation-delay:.08s}.sa-rev.nova .sa-rj:nth-child(3){animation-delay:.16s}.sa-rev.nova .sa-rj:nth-child(4){animation-delay:.24s}
+@keyframes saEntra{from{opacity:0;transform:translateY(-18px) rotateY(80deg)}to{opacity:1;transform:none}}
+.sa-monte{display:inline-block;background:rgba(255,255,255,.12);border-radius:99px;padding:1px 8px;margin-left:4px;font-size:11.5px;font-weight:700}
+.sa-minha{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.sa-pilha{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.sa-vez{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}
+.sa-ini .sa-leque .sa-m{width:44px}
+@media (max-height:900px){.sa-c .sa-f{aspect-ratio:300/92}.sa-c .sa-h{padding:4px 10px}.sa-sup{padding:3px 6px}.sa-a{padding:5px 9px}.sa-at{gap:2px}.sa-m{width:82px}.sa-m .sa-f{aspect-ratio:300/120}#ov.sa .pop{padding:5px 6px}#ov.sa .pop .av{width:28px;height:28px}}
+@media (max-height:720px){.sa-c .sa-f{aspect-ratio:300/80}.sa-rev .sa-f{display:none}}
 .pmesa{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px, env(safe-area-inset-left));position:relative;overflow:hidden}
 .ptopo{display:flex;align-items:center;justify-content:space-between}
 .pc{--w:58px;width:var(--w);height:calc(var(--w) * 1.48);flex:none;border-radius:calc(var(--w) * .16);border:3px solid #fff;position:relative;padding:0;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.28);font-family:'Montserrat',sans-serif;transition:transform .15s,opacity .15s;overflow:hidden}
@@ -1058,6 +1112,283 @@ span.pc{display:flex}
 
 </script>
 <script>
+/* ===== SUPER AURA (idêntico a functions/superaura.js) ===== */
+/* Super Aura — motor de regras (compartilhado: Cloud Functions + navegador).
+   Jogo de cartas no estilo Super Trunfo com os carros do Game Aura. Baralho fixo, igual para todos.
+   Quem tem a vez escolhe um atributo da carta do topo; a carta mais forte leva as cartas da rodada.
+   A carta Super Aura vence todas, menos as cartas "A" de cada grupo. Partida de 5 min: no fim,
+   vence quem tiver mais cartas (empate no número de cartas: morte súbita até alguém ficar na frente). */
+(function (root) {
+  var S = {};
+  var L = (typeof module !== 'undefined' && module.exports) ? require('./logica') : root.Logica;
+
+  S.MIN = 2; S.MAX = 4;
+  S.DURACAO = 5 * 60 * 1000;          // tempo de partida
+  S.VEZ_MS = 30 * 1000;               // tempo para escolher; depois, o jogo escolhe pela pessoa
+  S.ESPERA_ROBO = 3200;               // robô espera a revelação da rodada anterior
+  S.SUPER = 'aura';
+
+  S.ATRS = [
+    { k: 'vel', nome: 'Velocidade', un: 'km/h', e: '🏁' },
+    { k: 'pot', nome: 'Potência', un: 'cv', e: '🐎' },
+    { k: 'acel', nome: '0–100 km/h', un: 's', e: '⏱️', menor: true },
+    { k: 'agi', nome: 'Agilidade', un: '%', e: '⚡' },
+    { k: 'preco', nome: 'Preço', un: 'cr', e: '💰' }
+  ];
+  S.ATR = {}; S.ATRS.forEach(function (a) { S.ATR[a.k] = a; });
+
+  // ficha de cada carro: velocidade (km/h), potência (cv), 0–100 (s), agilidade (% do treino), preço (créditos)
+  var FICHA = [
+    ['besouro', 135, 50, 18.5, 110, 400], ['viajante', 165, 110, 12.5, 100, 450], ['perua', 150, 90, 14.0, 100, 500],
+    ['serra', 190, 210, 9.0, 115, 650], ['diplomata', 185, 160, 10.5, 110, 700], ['conceito', 230, 380, 4.8, 110, 850],
+    ['cyberpunk', 210, 450, 4.5, 110, 900], ['conceito-marinho', 250, 520, 3.6, 140, 900], ['conceito-branco', 255, 540, 3.5, 140, 950],
+    ['roadster', 240, 430, 4.6, 135, 1000], ['berlinetta', 265, 420, 4.4, 138, 1050], ['serpente', 265, 500, 4.1, 140, 1100],
+    ['rali', 235, 330, 3.9, 140, 1150], ['granturismo', 290, 560, 3.9, 135, 1200], ['samurai', 285, 480, 4.0, 145, 1250],
+    ['trilha', 210, 600, 3.8, 140, 1250], ['gaivota', 305, 580, 3.6, 145, 1300], ['trovao', 200, 830, 3.3, 130, 1300],
+    ['felino', 325, 640, 3.1, 150, 1350], ['neon', 310, 700, 2.9, 155, 1400], ['brisa', 315, 620, 3.3, 150, 1450],
+    ['veloce', 330, 720, 2.9, 155, 1500], ['touro', 350, 770, 2.8, 160, 1600], ['patrulha', 330, 760, 3.0, 162, 1700],
+    ['hibrido', 350, 950, 2.5, 165, 1800], ['monoposto', 360, 1000, 2.6, 175, 2000], ['vento', 420, 1500, 2.3, 172, 2100]
+  ];
+  S.CARTAS = {};
+  FICHA.forEach(function (f, i) {
+    var g = Math.floor(i / 4) + 1, letra = 'ABCD'.charAt(i % 4);
+    S.CARTAS[f[0]] = { id: f[0], cod: g + letra, grupo: g, letra: letra, vel: f[1], pot: f[2], acel: f[3], agi: f[4], preco: f[5] };
+  });
+  S.CARTAS[S.SUPER] = { id: S.SUPER, cod: '★', grupo: 0, letra: '', vel: 240, pot: 400, acel: 4.0, agi: 100, preco: 1000, super: true };
+  S.baralho = function () { return FICHA.map(function (f) { return f[0]; }).concat([S.SUPER]); };
+  S.carta = function (id) { return S.CARTAS[id]; };
+  // força de cada atributo de uma carta: fração do baralho que ela vence (usada pelo robô)
+  var FORCA = {};
+  S.baralho().forEach(function (id) {
+    var c = S.CARTAS[id]; FORCA[id] = {};
+    S.ATRS.forEach(function (a) {
+      var ganha = 0, tot = 0;
+      S.baralho().forEach(function (o) { if (o === id) return; tot++; var x = c[a.k], y = S.CARTAS[o][a.k]; if (a.menor ? x < y : x > y) ganha++; });
+      FORCA[id][a.k] = ganha / tot;
+    });
+  });
+  S.forca = function (id, k) { return FORCA[id][k]; };
+  S.valorTxt = function (id, k) { var c = S.CARTAS[id], a = S.ATR[k], v = c[k]; return (k === 'acel' ? v.toFixed(1).replace('.', ',') : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.')) + (a.un === '%' ? '%' : ' ' + a.un); };
+
+  function erro(m) { return L.erro(m); }
+  function clone(o) { return L.clone(o); }
+  function rngDe(E) { E.rc = (E.rc || 0) + 1; return L.rng(L.hash(E.seed + '|' + E.rc)); }
+  function seatDe(E, uid) { for (var i = 0; i < E.jogadores.length; i++) if (E.jogadores[i].uid === uid) return i; return -1; }
+  function apelido(E, uid) { var s = seatDe(E, uid); return s >= 0 ? (E.jogadores[s].ap || E.jogadores[s].nm || 'Alguém') : 'Alguém'; }
+  function ehRobo(E, uid) { var s = seatDe(E, uid); return s >= 0 && !!E.jogadores[s].bot; }
+  function humanos(E) { return E.uids.filter(function (u) { return !ehRobo(E, u); }); }
+  function ativos(E) { return E.uids.filter(function (u) { return (E.pilhas[u] || []).length > 0; }); }
+  function log(E, txt, extra) {
+    E.seq = (E.seq || 0) + 1;
+    var ev = { s: E.seq, t: txt };
+    if (extra) Object.keys(extra).forEach(function (k) { ev[k] = extra[k]; });
+    E.ultimo = ev;
+    E.hist = (E.hist || []).concat([ev]).slice(-12);
+  }
+
+  // ---------- mesa (sala de espera) ----------
+  S.jogadorDe = function (uid, jog) { return { uid: uid, ap: (jog && jog.apelido) || '', nm: String((jog && jog.nome) || '').trim().split(/\s+/)[0] || '', a: (jog && jog.areaId) || '' }; };
+  S.novaMesa = function (o) {
+    var lug = Math.floor(Number(o.lugares));
+    if (!(lug >= S.MIN && lug <= S.MAX)) erro('Escolha de 2 a 4 lugares.');
+    if (!o.jog || o.jog.status !== 'ativo') erro('Seu cadastro ainda não foi aprovado.');
+    return { tipo: 'super', status: 'aguardando', aberta: true, lugares: lug, dono: o.uid, criadaEm: o.now, atualizadaEm: o.now,
+      jogadores: [S.jogadorDe(o.uid, o.jog)], uids: [o.uid], temporadaId: o.temporadaId || '' };
+  };
+  S.entrar = function (m, uid, jog, now) {
+    m = clone(m);
+    if (!jog || jog.status !== 'ativo') erro('Seu cadastro ainda não foi aprovado.');
+    if (m.status !== 'aguardando') erro('Esta mesa já começou.');
+    if (m.uids.indexOf(uid) >= 0) return m;
+    if (m.jogadores.length >= m.lugares) erro('A mesa está cheia.');
+    m.jogadores.push(S.jogadorDe(uid, jog)); m.uids.push(uid); m.atualizadaEm = now;
+    return m;
+  };
+  S.NOMES_ROBO = ['Robô Turbo', 'Robô Pistão', 'Robô Faísca'];
+  S.addRobos = function (m, uid, now) {
+    m = clone(m);
+    if (m.status !== 'aguardando') erro('Esta mesa já começou.');
+    if (m.dono !== uid) erro('Só quem criou a mesa pode chamar robôs.');
+    var usados = m.jogadores.map(function (j) { return j.ap; }), k = 0;
+    while (m.jogadores.length < m.lugares) {
+      var nome = S.NOMES_ROBO.filter(function (x) { return usados.indexOf(x) < 0; })[0] || ('Robô ' + (k + 1));
+      usados.push(nome); k++;
+      var id = 'bot-' + m.jogadores.length + '-' + (now % 100000);
+      m.jogadores.push({ uid: id, ap: nome, nm: nome, a: '', bot: true }); m.uids.push(id);
+    }
+    m.temRobo = true; m.atualizadaEm = now;
+    return m;
+  };
+  S.sair = function (m, uid, now) {
+    m = clone(m);
+    if (m.status !== 'aguardando') erro('A partida já começou. Use "Propor encerrar" no menu da mesa.');
+    var i = m.uids.indexOf(uid); if (i < 0) return m;
+    m.jogadores.splice(i, 1); m.uids.splice(i, 1); m.atualizadaEm = now;
+    if (!m.jogadores.some(function (j) { return !j.bot; })) { m.status = 'cancelada'; m.aberta = false; }
+    else if (m.dono === uid) m.dono = m.uids[0];
+    return m;
+  };
+
+  // ---------- início ----------
+  S.iniciar = function (m, uid, seed, now) {
+    if (m.status !== 'aguardando') erro('Esta mesa já começou.');
+    if (uid && uid !== m.dono && m.jogadores.length < m.lugares) erro('Só quem criou a mesa pode começar antes de lotar.');
+    if (m.jogadores.length < S.MIN) erro('Precisa de pelo menos 2 pessoas na mesa.');
+    var E = clone(m);
+    E.status = 'jogando'; E.seed = seed >>> 0; E.rc = 0; E.seq = 0; E.hist = [];
+    E.lugares = E.jogadores.length; E.iniciadaEm = now; E.ultimaJogadaEm = now; E.atualizadaEm = now;
+    E.terminaEm = now + S.DURACAO;
+    var r = rngDe(E);
+    E.jogadores = L.shuffle(E.jogadores, r);
+    E.uids = E.jogadores.map(function (j) { return j.uid; });
+    var b = L.shuffle(S.baralho(), r);
+    E.pilhas = {}; E.uids.forEach(function (u) { E.pilhas[u] = []; });
+    var n = E.uids.length, porPessoa = Math.floor(b.length / n);
+    for (var i = 0; i < porPessoa * n; i++) E.pilhas[E.uids[i % n]].push(b[i]);
+    E.monte = b.slice(porPessoa * n);                     // sobra vai para o monte e fica com quem vencer a 1ª rodada
+    E.vez = 0; E.rodada = 0; E.vitR = {}; E.uids.forEach(function (u) { E.vitR[u] = 0; });
+    E.votosEncerrar = []; E.vencedor = ''; E.rev = null; E.morteSubita = false;
+    log(E, 'Partida começou: ' + porPessoa + ' cartas para cada um. ' + apelido(E, E.uids[0]) + ' escolhe primeiro.');
+    return E;
+  };
+
+  // ---------- rodada ----------
+  function resolver(E, uid, k, now, auto) {
+    var a = S.ATR[k]; if (!a) erro('Escolha um atributo.');
+    var act = ativos(E), cartas = {};
+    act.forEach(function (u) { cartas[u] = E.pilhas[u].shift(); });
+    var cand = act.slice(), venc = null, regra = '';
+    var sup = cand.filter(function (u) { return cartas[u] === S.SUPER; })[0];
+    var temA = cand.some(function (u) { return S.CARTAS[cartas[u]].letra === 'A'; });
+    if (sup) {
+      if (!temA) { venc = [sup]; regra = 'super'; }
+      else { cand = cand.filter(function (u) { return u !== sup; }); regra = 'superA'; }
+    }
+    if (!venc) {
+      var melhor = null;
+      cand.forEach(function (u) { var v = S.CARTAS[cartas[u]][k]; if (melhor === null || (a.menor ? v < melhor : v > melhor)) melhor = v; });
+      venc = cand.filter(function (u) { return S.CARTAS[cartas[u]][k] === melhor; });
+    }
+    E.rodada++;
+    var quem = apelido(E, uid), txt = (auto ? 'Tempo esgotado: o jogo escolheu ' : quem + ' escolheu ') + a.nome + '. ';
+    var mesa = act.map(function (u) { return cartas[u]; });
+    if (venc.length === 1) {
+      var w = venc[0], ganhas = mesa.concat(E.monte), nm = E.monte.length;
+      E.pilhas[w] = E.pilhas[w].concat(ganhas); E.monte = [];
+      E.vitR[w] = (E.vitR[w] || 0) + 1;
+      E.vez = seatDe(E, w);
+      txt += regra === 'super' ? apelido(E, w) + ' jogou o SUPER AURA e levou ' + ganhas.length + ' cartas!' :
+        (regra === 'superA' ? 'O Super Aura caiu para uma carta A! ' : '') + apelido(E, w) + ' levou ' + ganhas.length + ' cartas' + (nm ? ' (com o monte do empate)' : '') + '.';
+    } else {
+      E.monte = E.monte.concat(mesa);
+      txt += (regra === 'superA' ? 'O Super Aura caiu para uma carta A, e deu ' : 'Deu ') + 'empate! As ' + mesa.length + ' cartas vão para o monte e ficam com quem vencer a próxima.';
+      // quem escolheu escolhe de novo; se ficou sem cartas, passa para o próximo que ainda tem
+      if (!(E.pilhas[uid] || []).length) proximaVez(E);
+    }
+    E.rev = { s: E.rodada, atr: k, por: uid, auto: !!auto, cartas: cartas, ordem: act, venc: venc.length === 1 ? venc[0] : '', empate: venc.length > 1 ? venc : [], regra: regra };
+    log(E, txt, { rodada: E.rodada });
+    E.ultimaJogadaEm = now; E.atualizadaEm = now;
+    checarFim(E, now);
+    return E;
+  }
+  function proximaVez(E) {
+    var N = E.uids.length;
+    for (var i = 1; i <= N; i++) { var s = (E.vez + i) % N; if ((E.pilhas[E.uids[s]] || []).length) { E.vez = s; return; } }
+  }
+  function terminar(E, uid, now, txt) {
+    E.status = 'fim'; E.aberta = false; E.vencedor = uid; E.fimEm = now;
+    if (uid && E.monte.length) { E.pilhas[uid] = E.pilhas[uid].concat(E.monte); E.monte = []; }
+    log(E, txt);
+  }
+  function checarFim(E, now) {
+    var act = ativos(E);
+    if (act.length === 1) return terminar(E, act[0], now, apelido(E, act[0]) + ' ficou com todas as cartas e venceu!');
+    if (!act.length) {
+      var top = E.uids.slice().sort(function (a, b) { return (E.vitR[b] || 0) - (E.vitR[a] || 0); })[0];
+      return terminar(E, top, now, 'As últimas cartas empataram. ' + apelido(E, top) + ' venceu mais rodadas e leva a partida!');
+    }
+    if (now >= E.terminaEm) {
+      var cont = act.map(function (u) { return { u: u, n: E.pilhas[u].length }; }).sort(function (a, b) { return b.n - a.n; });
+      if (cont[0].n > cont[1].n) return terminar(E, cont[0].u, now, 'Fim do tempo! ' + apelido(E, cont[0].u) + ' venceu com ' + cont[0].n + ' cartas.');
+      if (!E.morteSubita) { E.morteSubita = true; log(E, 'Fim do tempo com empate no número de cartas: morte súbita! Quem vencer a próxima rodada sozinho leva.'); }
+    }
+  }
+
+  // ---------- ações ----------
+  S.acao = function (E0, uid, a, now) {
+    var E = clone(E0);
+    a = a || {};
+    if (seatDe(E, uid) < 0) erro('Você não está nesta mesa.');
+    if (E.status === 'fim' || E.status === 'encerrada') erro('Esta partida já terminou.');
+    if (a.op === 'votarEncerrar') {
+      var v = E.votosEncerrar.filter(function (x) { return x !== uid; });
+      if (a.sim !== false) v.push(uid);
+      E.votosEncerrar = v;
+      if (humanos(E).every(function (u) { return v.indexOf(u) >= 0; })) {
+        E.status = 'encerrada'; E.aberta = false; E.fimEm = now;
+        log(E, 'Todos concordaram: partida encerrada sem resultado.');
+      } else if (a.sim !== false) log(E, apelido(E, uid) + ' propôs encerrar a partida (' + v.length + ' de ' + humanos(E).length + ').');
+      E.atualizadaEm = now; return E;
+    }
+    if (a.op === 'escolher') {
+      if (E.status !== 'jogando') erro('A partida não está em andamento.');
+      if (E.uids[E.vez] !== uid) erro('Não é a sua vez de escolher.');
+      return resolver(E, uid, String(a.atr || ''), now, !!a.auto);
+    }
+    erro('Ação desconhecida.');
+  };
+
+  // ---------- estratégia do robô ----------
+  S.bot = function (E, uid, r) {
+    r = r || Math.random;
+    var top = (E.pilhas[uid] || [])[0];
+    var l = S.ATRS.map(function (a) { return { k: a.k, f: S.forca(top, a.k) + r() * 0.08 }; }).sort(function (x, y) { return y.f - x.f; });
+    return l[r() < 0.85 ? 0 : 1].k;
+  };
+  // robô na vez, ou pessoa que estourou o tempo de escolha
+  S.acaoRobo = function (E, now, ehRoboFn) {
+    var eh = ehRoboFn || function (u) { return ehRobo(E, u); };
+    if (E.status !== 'jogando') return null;
+    var vez = E.uids[E.vez], parado = now - (E.ultimaJogadaEm || 0);
+    if (eh(vez)) { if (parado < S.ESPERA_ROBO) return null; return S.acao(E, vez, { op: 'escolher', atr: S.bot(E, vez, rngDe(E)) }, now); }
+    if (parado < S.VEZ_MS) return null;
+    return S.acao(E, vez, { op: 'escolher', atr: S.bot(E, vez, rngDe(E)), auto: true }, now);
+  };
+  S.roboPendente = function (m) {
+    if (!m || m.status !== 'jogando') return 0;
+    var j = m.jogadores[m.vez];
+    return (m.ultimaJogadaEm || 0) + (j && j.bot ? S.ESPERA_ROBO : S.VEZ_MS) + 300;
+  };
+
+  // ---------- separar o estado para o banco ----------
+  // mesa (mesas/{id}): todos veem; montes/{id}: só o servidor; maos/{id}_{uid}: só o dono vê a carta do topo da própria pilha.
+  var PRIVADOS = ['pilhas', 'monte', 'seed', 'rc'];
+  S.publico = function (E) {
+    var m = {};
+    Object.keys(E).forEach(function (k) { if (PRIVADOS.indexOf(k) < 0) m[k] = clone(E[k]); });
+    if (E.pilhas) { m.nCartas = {}; E.uids.forEach(function (u) { m.nCartas[u] = (E.pilhas[u] || []).length; }); m.nMonte = E.monte.length; }
+    return m;
+  };
+  S.privado = function (E) { return { pilhas: clone(E.pilhas), monte: E.monte.slice(), seed: E.seed, rc: E.rc }; };
+  S.mao = function (E, uid, mid) { var p = E.pilhas[uid] || []; return { uid: uid, mesaId: mid, cartas: p.slice(0, 1), n: p.length }; };
+  S.compor = function (mesa, priv) {
+    var E = clone(mesa);
+    delete E.nCartas; delete E.nMonte;
+    E.pilhas = clone(priv.pilhas); E.monte = priv.monte.slice(); E.seed = priv.seed; E.rc = priv.rc;
+    return E;
+  };
+  S.resultado = function (E, mesaId) {
+    var st = {};
+    E.uids.forEach(function (u) { st[u] = { rodadas: E.vitR[u] || 0, cartas: (E.pilhas[u] || []).length }; });
+    return { tipo: 'super', mesaId: mesaId, temporadaId: E.temporadaId || '', fimEm: E.fimEm, iniciadaEm: E.iniciadaEm, vencedor: E.vencedor,
+      uids: E.uids.slice(), jogadores: clone(E.jogadores), stats: st, temRobo: !!E.temRobo };
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = S; else root.SuperAura = S;
+})(this);
+
+</script>
+<script>
 /* ===== GARAGEM (idêntico a functions/garagem.js) ===== */
 /* Garagem Aura — catálogo, créditos e lojas (compartilhado: Cloud Functions + modo demonstração).
    Mantenha idêntico ao bloco "GARAGEM" do index.html. */
@@ -1605,7 +1936,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-11-27g';
+var BUILD = '2026-12-01a';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -1864,6 +2195,7 @@ function criarDemo() {
       return { ok: true };
     }
     if (nome === 'placa') return demoPlaca(uid, jog, d, now);
+    if (nome === 'superAura') return demoSuper(uid, jog, d, now);
     if (nome === 'garagem') return demoGaragem(uid, jog, d, now);
     if (nome === 'duelo') return demoDuelo(uid, jog, d, now);
     if (nome === 'treino') {
@@ -2043,6 +2375,59 @@ function criarDemo() {
     }, 1100 + Math.random() * 700);
   }
   api.placaRobos = robos;
+  /* ---- Super Aura no modo demonstração ---- */
+  function superGravar(mid, E, antes) {
+    gravar('mesas/' + mid, SuperAura.publico(E));
+    gravar('montes/' + mid, SuperAura.privado(E));
+    E.uids.forEach(function (u) { gravar('maos/' + mid + '_' + u, SuperAura.mao(E, u, mid)); });
+    if (E.status === 'fim' && !E.temRobo && (!antes || antes.status !== 'fim')) gravar('placaPartidas/' + mid, SuperAura.resultado(E, mid));
+  }
+  function superEstado(mid) { var mesa = lerDoc('mesas/' + mid), priv = lerDoc('montes/' + mid); return mesa && priv ? SuperAura.compor(mesa, priv) : null; }
+  function demoSuper(uid, jog, d, now) {
+    var cfg = lerDoc('config/geral') || {};
+    if (d.op === 'criar') {
+      var id = 'S' + now.toString(36) + Math.floor(Math.random() * 1e4);
+      gravar('mesas/' + id, SuperAura.novaMesa({ uid: uid, jog: jog, lugares: d.lugares, now: now, temporadaId: cfg.temporadaAtiva || '' })); return { mesaId: id };
+    }
+    var mid = d.mesaId, mesa = lerDoc('mesas/' + mid);
+    if (!mesa) Logica.erro('Mesa não encontrada.');
+    if (d.op === 'entrar') {
+      var m2 = SuperAura.entrar(mesa, uid, jog, now);
+      if (m2.jogadores.length === m2.lugares) superGravar(mid, SuperAura.iniciar(m2, null, semente(), now)); else gravar('mesas/' + mid, m2);
+    } else if (d.op === 'sair') gravar('mesas/' + mid, SuperAura.sair(mesa, uid, now));
+    else if (d.op === 'iniciar') superGravar(mid, SuperAura.iniciar(mesa, uid, semente(), now));
+    else if (d.op === 'robos') superGravar(mid, SuperAura.iniciar(SuperAura.addRobos(mesa, uid, now), null, semente(), now));
+    else if (d.op === 'revanche') {
+      if (mesa.revanche) return { mesaId: mesa.revanche };
+      var nova = SuperAura.novaMesa({ uid: uid, jog: jog, lugares: mesa.lugares, now: now, temporadaId: cfg.temporadaAtiva || '' });
+      var nid = 'S' + now.toString(36) + Math.floor(Math.random() * 1e4);
+      mesa.uids.forEach(function (u) { if (u !== uid && /^demo-/.test(u) && col('jogadores')[u]) nova = SuperAura.entrar(nova, u, col('jogadores')[u], now); });
+      if (mesa.temRobo && nova.jogadores.length < nova.lugares) nova = SuperAura.addRobos(nova, uid, now);
+      mesa.revanche = nid; gravar('mesas/' + mid, mesa);
+      if (nova.jogadores.length === nova.lugares) superGravar(nid, SuperAura.iniciar(nova, null, semente(), now)); else gravar('mesas/' + nid, nova);
+      superRobos(nid); return { mesaId: nid };
+    } else if (d.op === 'fecharMesa') { mesa.status = 'encerrada'; mesa.aberta = false; mesa.fimEm = now; gravar('mesas/' + mid, mesa); }
+    else {
+      var E = superEstado(mid); if (!E) Logica.erro('A partida ainda não começou.');
+      if (d.op === 'robo') { var R2 = SuperAura.acaoRobo(E, now); if (R2) superGravar(mid, R2, mesa); superRobos(mid); return { feito: !!R2 }; }
+      superGravar(mid, SuperAura.acao(E, uid, { op: d.op, atr: d.atr, sim: d.sim }, now), mesa);
+    }
+    superRobos(mid);
+    return { ok: true };
+  }
+  // na demonstração, as pessoas fictícias da mesa jogam como robôs
+  var _sRobo = {};
+  function superRobos(mid) {
+    clearTimeout(_sRobo[mid]);
+    _sRobo[mid] = setTimeout(function () {
+      var E = superEstado(mid); if (!E || !usuario || E.status !== 'jogando') return;
+      var eu = usuario.uid, antes = lerDoc('mesas/' + mid);
+      var E2 = SuperAura.acaoRobo(E, Date.now(), function (u) { return u !== eu; });
+      if (E2) superGravar(mid, E2, antes);
+      superRobos(mid);
+    }, 800);
+  }
+  api.superRobos = superRobos;
   if (!db || !db.cols) { db = { cols: {}, contas: {} }; semearDemo(db); salvar(); }
   return api;
 }
@@ -2352,7 +2737,7 @@ var PLACA_MIN = 5;
 // ranking e conquistas do Placa! (separados do quiz e da corrida)
 function calcPlaca(tid) {
   var lista = Object.keys(D.partidas).map(function (k) { return D.partidas[k]; })
-    .filter(function (p) { return p.temporadaId === tid; }).sort(function (a, b) { return a.fimEm - b.fimEm; });
+    .filter(function (p) { return p.temporadaId === tid && p.tipo !== 'super'; }).sort(function (a, b) { return a.fimEm - b.fimEm; });
   var por = {}, badges = {}, seq = {}, multas = {};
   function add(uid, tipo, p) { (badges[uid] = badges[uid] || []).push({ tipo: tipo, rid: 'placa|' + p.mesaId, n: null, tid: tid }); }
   lista.forEach(function (p) {
@@ -2375,6 +2760,23 @@ function calcPlaca(tid) {
   arr.sort(function (a, b) { return (b.elegivel - a.elegivel) || b.vitorias - a.vitorias || b.taxa - a.taxa || b.partidas - a.partidas || (a.ap || '').localeCompare(b.ap || ''); });
   var pos = 0; arr.forEach(function (x, i) { x.pos = x.elegivel ? ((i > 0 && arr[i - 1].elegivel && arr[i - 1].vitorias === x.vitorias && arr[i - 1].taxa === x.taxa) ? arr[i - 1].pos : i + 1) : null; });
   return { ranking: arr, badges: badges, partidas: lista };
+}
+
+// ranking do Super Aura na temporada (partidas contra pessoas)
+function calcSuper(tid) {
+  var por = {};
+  Object.keys(D.partidas).forEach(function (k) {
+    var p = D.partidas[k]; if (p.tipo !== 'super' || p.temporadaId !== tid) return;
+    (p.jogadores || []).forEach(function (j) {
+      if (j.bot) return;
+      var x = por[j.uid] = por[j.uid] || { uid: j.uid, ap: j.ap, nm: j.nm, a: j.a, partidas: 0, vitorias: 0 };
+      x.partidas++; if (p.vencedor === j.uid) x.vitorias++;
+    });
+  });
+  var arr = Object.keys(por).map(function (k) { return por[k]; });
+  arr.sort(function (a, b) { return b.vitorias - a.vitorias || a.partidas - b.partidas || (a.ap || '').localeCompare(b.ap || ''); });
+  arr.forEach(function (x, i) { var p = arr[i - 1]; x.pos = p && p.vitorias === x.vitorias && p.partidas === x.partidas ? p.pos : i + 1; });
+  return arr;
 }
 
 function linhasRodada(placar, k) {
@@ -2664,6 +3066,7 @@ function telaInicio() {
   h += heroRodada();
   h += cartoesJogo(false);
   h += cartaoPlacaInicio();
+  h += cartaoSuperInicio();
   var tid = tempAtivaId();
   if (tid && D.temporadas[tid]) {
     var res = calcTemporada(tid), uid = S.user.uid, r = rodadaAtual();
@@ -2697,9 +3100,10 @@ function cartaoBadge(b, novo) {
 function telaJogar() {
   if (DU.tela) return telaDuelos();
   var h = avisoDuelo() + heroRodada();
-  if (!rodadaAtual()) return h + secaoDuelos() + '<div class="card"><h3>Sem rodada aberta agora</h3><p class="mut">Enquanto isso, que tal treinar a corrida?</p><button class="btn lar full" data-a="treino">Treinar corrida</button></div>' + secaoPlaca();
+  if (!rodadaAtual()) return h + secaoDuelos() + '<div class="card"><h3>Sem rodada aberta agora</h3><p class="mut">Enquanto isso, que tal treinar a corrida?</p><button class="btn lar full" data-a="treino">Treinar corrida</button></div>' + secaoPlaca() + secaoSuper();
   h += cartoesJogo(true);
   h += secaoPlaca();
+  h += secaoSuper();
   h += secaoDuelos();
   h += '<div class="card"><h3>Como pontua</h3><p class="small mut" style="margin:0">Cada etapa vale até <b>100 pontos</b>. No quiz, 10 por acerto. Na corrida, os pontos vêm do seu melhor tempo: 30 s ≈ 53 · 60 s ≈ 78 · 90 s ≈ 89 · 120 s ≈ 95. A rodada vale até 200.</p></div>';
   return h;
@@ -2950,7 +3354,7 @@ function telaRegras() {
     '<h4>🎖️ Conquistas</h4><ul>' + ORDEM_BADGES.map(function (b) { return '<li>' + BADGES[b].e + ' <b>' + BADGES[b].t + '</b>: ' + esc(BADGES[b].como || BADGES[b].d) + '</li>'; }).join('') + '</ul>' +
     '<p class="small mut">Conquistas de rodada aparecem quando a rodada fecha (domingo 23:59), exceto Gabaritou, Piloto de Ouro e Combo Perfeito, que saem na hora. Toque numa conquista para compartilhar a imagem.</p>' +
     '<h4>⚔️ Duelos</h4><ul><li>Desafie alguém numa <b>melhor de 3 corridas</b>, cada um no seu tempo (até 48 h depois do aceite), com as mesmas pistas para os dois.</li><li>Quem desafia escolhe se o duelo vale <b>créditos</b> (de ' + Garagem.DUELO.minCred + ' a ' + Garagem.DUELO.maxCred + ') ou <b>carro</b> (não vale carro da casa, anunciado ou com multa). Quem aceita aposta do mesmo tipo: carro contra carro, ou o <b>mesmo valor</b> em créditos. Quem foi desafiado pode propor outro valor: se quem desafiou aceitar, o duelo começa; se recusar, é cancelado. Quem vencer 2 corridas leva as duas apostas; empate decide na soma dos tempos.</li><li>Valem os atributos do carro e as multas do free flow. Corrida não feita no prazo vale 0.</li><li>Cada corrida de duelo rende <b>créditos como um treino, com 40% a mais</b>, e o tempo entra no ranking do treino.</li></ul>' +
-    '<h4>🚗 Garagem e créditos</h4><ul><li>Você ganha <b>créditos</b> com os pontos de cada rodada (quiz + corrida) e ' + Garagem.PONTOS_VITORIA_PLACA + ' por vitória no Placa! contra pessoas e os treinos da corrida (40% dos pontos, sem teto). Os créditos acumulam para sempre e não mexem no ranking.</li><li>Na aba <b>Garagem</b>, compre carros <b>0 km</b>, <b>Retomados Itaú e Porto</b> (lote novo com desconto toda segunda: ' + Garagem.LOTE + ' carros na 1ª rodada da temporada e +2 a cada rodada, até 20, sempre priorizando modelos que não vieram na semana anterior; quem comprar primeiro leva) ou <b>usados</b> anunciados por colegas (com 5% de taxa de transferência para quem compra).</li><li><b>Multas:</b> cada evasão no free flow gera uma multa de ' + Garagem.MULTA.valor + ' créditos no carro usado. Pagando em até ' + Garagem.MULTA.prazoDias + ' dias, tem ' + Math.round(Garagem.MULTA.desconto * 100) + '% de desconto; depois, sobe ' + Math.round(Garagem.MULTA.juros * 100) + '%. Carro com multa pendente não pode ser anunciado no mercado.</li><li>Cada carro tem atributos (agilidade, durabilidade dos pneus e seguro inicial), mas eles <b>só valem no treino</b>. Na rodada, todos os carros andam igual.</li></ul>' +
+    '<h4>🚗 Garagem e créditos</h4><ul><li>Você ganha <b>créditos</b> com os pontos de cada rodada (quiz + corrida) e ' + Garagem.PONTOS_VITORIA_PLACA + ' por vitória no Placa! ou no Super Aura contra pessoas e os treinos da corrida (40% dos pontos, sem teto). Os créditos acumulam para sempre e não mexem no ranking.</li><li>Na aba <b>Garagem</b>, compre carros <b>0 km</b>, <b>Retomados Itaú e Porto</b> (lote novo com desconto toda segunda: ' + Garagem.LOTE + ' carros na 1ª rodada da temporada e +2 a cada rodada, até 20, sempre priorizando modelos que não vieram na semana anterior; quem comprar primeiro leva) ou <b>usados</b> anunciados por colegas (com 5% de taxa de transferência para quem compra).</li><li><b>Multas:</b> cada evasão no free flow gera uma multa de ' + Garagem.MULTA.valor + ' créditos no carro usado. Pagando em até ' + Garagem.MULTA.prazoDias + ' dias, tem ' + Math.round(Garagem.MULTA.desconto * 100) + '% de desconto; depois, sobe ' + Math.round(Garagem.MULTA.juros * 100) + '%. Carro com multa pendente não pode ser anunciado no mercado.</li><li>Cada carro tem atributos (agilidade, durabilidade dos pneus e seguro inicial), mas eles <b>só valem no treino</b>. Na rodada, todos os carros andam igual.</li></ul>' +
     '<h4 id="regras-placa">🃏 Placa!</h4><ul><li>Jogo de cartas online, de 2 a 6 pessoas. Crie uma mesa na aba Jogar ou entre numa mesa aberta. Uma mão = uma partida.</li>' +
     '<li>Baralho de 108 cartas em 4 cores (laranja, azul, verde e vermelho): números de 0 a 9, <b>Pedágio</b> (o próximo perde a vez), <b>Retorno</b> (inverte o sentido), <b>Guincho +2</b>, <b>Seguro</b> (curinga: escolhe a cor) e <b>Seguro Total +4</b> (curinga: escolhe a cor e o próximo compra 4 e perde a vez).</li>' +
     '<li>Cada pessoa começa com 7 cartas. Na sua vez, jogue uma carta da mesma cor, número ou símbolo da carta da mesa. Sem jogada, compre 1: se servir, pode jogá-la na hora.</li>' +
@@ -2959,6 +3363,13 @@ function telaRegras() {
     '<li>Sem limite de tempo por jogada. Qualquer um pode pausar. Encerrar antes só com o aceite de todos (e não conta no ranking). Se alguém ficar 10 minutos sem jogar na vez dele, a mesa pode votar para remover a pessoa; as cartas dela voltam para o monte.</li>' +
     '<li><b>Robôs:</b> dá para jogar só contra robôs ou completar os lugares vazios da sua mesa com eles. Partidas com robô não contam para o ranking nem para as conquistas.</li>' +
     '<li><b>Ranking do Placa!:</b> vitórias na temporada, com desempate pela taxa de vitória. Entra quem jogou pelo menos 5 partidas.</li></ul>' +
+    '<h4 id="regras-super">🃏 Super Aura</h4><ul><li>Cartas no estilo Super Trunfo, de 2 a 4 pessoas (ou contra robôs). Baralho fixo de 28 cartas com os carros do jogo, em 7 grupos (1A a 7C), mais a carta <b>★ Super Aura</b>.</li>' +
+    '<li>As cartas são embaralhadas e divididas igualmente; a sobra vai para o monte e fica com quem vencer a primeira rodada. Cada um só vê a carta do topo da própria pilha.</li>' +
+    '<li>Quem tem a vez escolhe um atributo: 🏁 velocidade, 🐎 potência, ⏱️ 0–100 km/h (<b>menor vence</b>), ⚡ agilidade ou 💰 preço. A carta mais forte leva as cartas de todos, e quem venceu escolhe a próxima. Tem ' + (SuperAura.VEZ_MS / 1000) + ' segundos para escolher; depois, o jogo escolhe por você.</li>' +
+    '<li><b>Empate:</b> as cartas vão para o monte e ficam com quem vencer a próxima rodada; quem escolheu escolhe de novo.</li>' +
+    '<li><b>★ Super Aura:</b> vence qualquer carta, menos as cartas <b>A</b> de cada grupo (1A, 2A… 7A). Se aparecer uma carta A na mesma rodada, o Super Aura perde e as outras cartas disputam pelo atributo.</li>' +
+    '<li>Vence quem ficar com todas as cartas, ou quem tiver mais cartas ao fim de ' + (SuperAura.DURACAO / 60000) + ' minutos. Empate no número de cartas: morte súbita até alguém vencer uma rodada sozinho.</li>' +
+    '<li>Cada vitória contra pessoas vale ' + Garagem.PONTOS_VITORIA_PLACA + ' créditos na Garagem, como no Placa!. Partidas com robôs não dão créditos nem contam no ranking.</li></ul>' +
     '<p class="small">Conquistas dos duelos: ' + ORDEM_DUELO.map(function (b) { return BADGES[b].e + ' <b>' + BADGES[b].t + '</b>: ' + esc(BADGES[b].como || BADGES[b].d); }).join(' · ') + '.</p>' +
     '<p class="small">Conquistas do Placa!: ' + ORDEM_PLACA.map(function (b) { return BADGES[b].e + ' <b>' + BADGES[b].t + '</b>: ' + esc(BADGES[b].como || BADGES[b].d); }).join(' · ') + '.</p>' +
     '<h4>🚗 Créditos dos carros 3D</h4><p class="small">Modelos do Sketchfab, adaptados para o jogo (otimizados, sem logotipos e com nomes fictícios).</p><ul class="small"><li>Cyberpunk: <a href="https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0" target="_blank" rel="noopener">modelo de 4d_Bob</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Conceito: <a href="https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e" target="_blank" rel="noopener">modelo de Unity Fan</a>, domínio público</li><li>Conceito Neon: <a href="https://sketchfab.com/3d-models/free-ai-based-conceptcar-050-public-domain-cc0-3f7a98a53efe48068adddf0c0f3ddbae" target="_blank" rel="noopener">modelo de Unity Fan</a>, domínio público</li><li>Touro SV: <a href="https://sketchfab.com/3d-models/1995-lamborghini-diablo-sv-21d606803a6442ce8877baee15547ed7" target="_blank" rel="noopener">modelo de amogusstrikesback2</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Veloce Pista: <a href="https://sketchfab.com/3d-models/ferrari-488-pista-090fbbb80e3f48ed9c4be915d65c2adf" target="_blank" rel="noopener">modelo de amogusstrikesback2</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Gran Turismo: <a href="https://sketchfab.com/3d-models/maserati-alfieri-dd37cab4fe8644cc9808008a47565195" target="_blank" rel="noopener">modelo de amogusstrikesback2</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Asa de Gaivota: <a href="https://sketchfab.com/3d-models/mercedes-benz-sls-amg-coupe-black-series-d306a599cc014b07a75e20b440635414" target="_blank" rel="noopener">modelo de amogusstrikesback2</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Felino X: <a href="https://sketchfab.com/3d-models/2013-jaguar-c-x75-20caf150bb0444909c65b57217aa46f6" target="_blank" rel="noopener">modelo de amogusstrikesback2</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Monoposto F: <a href="https://sketchfab.com/3d-models/2027-formula-1-car-900b2d93db1b4fd7bfce436067e25287" target="_blank" rel="noopener">modelo de Abu Saif</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Serpente GTS: <a href="https://sketchfab.com/3d-models/1996-dodge-viper-gts-sr2-2a125eb8b25e4a249aab9db8e465274a" target="_blank" rel="noopener">modelo de ilvskf</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Besouro: <a href="https://sketchfab.com/3d-models/beetlefusca-version-1-cb6e82e73386448fb3b4e2dd25255a5e" target="_blank" rel="noopener">modelo de soujagah</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Perua Retrô: <a href="https://sketchfab.com/3d-models/volkswagen-kombi-micro-bus-d34fd744db1c4f84ad40c854ddbff9e9" target="_blank" rel="noopener">modelo de winterborn</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Viajante 88: <a href="https://sketchfab.com/3d-models/80s90s-chevrolet-caravan-c77c570538d6499ca6b6f97bc9b01f21" target="_blank" rel="noopener">modelo de coptrum</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Serpente Roadster: <a href="https://sketchfab.com/3d-models/dodge-viper-rt10-sr1-f09fc27ddbe1488da79e82fd669c57de" target="_blank" rel="noopener">modelo de ilvskf</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (cor alterada)</li><li>Rali Evo: <a href="https://sketchfab.com/3d-models/mitsubishi-lancer-evo-ix-wwwvecarzcom-a2b8c329bb76426ab0081f77ba852c0f" target="_blank" rel="noopener">modelo de vecarz</a>, licença <a href="http://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></li><li>Híbrido 90: <a href="https://sketchfab.com/3d-models/2020-ferrari-sf90-stradale-4f29eca908de4facbac3ed6f9519c585" target="_blank" rel="noopener">modelo de Ddiaz Design</a>, licença <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (cor alterada)</li><li>Conceito Trilha: <a href="https://sketchfab.com/3d-models/free-concept-car-006-public-domain-cc0-a4e19bb6e6394c4a95d4319ef7d265ba" target="_blank" rel="noopener">modelo de Unity Fan</a>, domínio público</li><li>Diplomata 87: <a href="https://sketchfab.com/3d-models/chevrolet-opala-diplomata-87-a704d368afce4f9cae6c2a26dcc0a9ff" target="_blank" rel="noopener">modelo de Ynklar</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Serra 7: <a href="https://sketchfab.com/3d-models/kia-sorento-0885d73daa9c49189c63c5ebff3e1c12" target="_blank" rel="noopener">modelo de Nieve5677</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Berlinetta 94: <a href="https://sketchfab.com/3d-models/1994-ferrari-f355-berlinetta-b2207d1e115940beb4e25f83987a6192" target="_blank" rel="noopener">modelo de Ddiaz Design</a>, licença <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></li><li>Samurai R: <a href="https://sketchfab.com/3d-models/nissan-skyline-gtr-r34-v-spec-f9092ec88b334fbcb0f99e1523271aca" target="_blank" rel="noopener">modelo de VTDAT23</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (cor alterada)</li><li>Trovão EV: <a href="https://sketchfab.com/3d-models/hummer-ev-interior-be02028e6fb448c8afb59e8d3756c8eb" target="_blank" rel="noopener">modelo de Nieve5677</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Brisa GT: <a href="https://sketchfab.com/3d-models/2019-aston-martin-db11-volante-385db0323f734250b31df01f3050692b" target="_blank" rel="noopener">modelo de Res1n</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (capota alterada)</li><li>Patrulha 50: <a href="https://sketchfab.com/3d-models/1995-ferrari-f50-patrol-3fdbc8e146df431bb70622b7dd7802e7" target="_blank" rel="noopener">modelo de Ddiaz Design</a>, licença <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></li><li>Vento F: <a href="https://sketchfab.com/3d-models/2005-pagani-zonda-f-530289eff270439482b70ea75942b1c5" target="_blank" rel="noopener">modelo de amogusstrikesback2</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li></ul>' +
@@ -4677,7 +5088,7 @@ function versoHTML(extra, attrs, n) {
 function minhasMesasVez() {
   if (!S.user) return [];
   var me = S.user.uid;
-  return Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status === 'jogando' && m.jogadores[m.vez] && m.jogadores[m.vez].uid === me; });
+  return Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && m.status === 'jogando' && m.jogadores[m.vez] && m.jogadores[m.vez].uid === me; });
 }
 function avisoVezPlaca() {
   var l = minhasMesasVez();
@@ -4686,13 +5097,13 @@ function avisoVezPlaca() {
 }
 function secaoPlaca() {
   var me = S.user.uid;
-  var ids = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status === 'aguardando' || m.uids.indexOf(me) >= 0; });
+  var ids = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && (m.status === 'aguardando' || m.uids.indexOf(me) >= 0); });
   ids.sort(function (a, b) {
     var A1 = D.mesas[a], B1 = D.mesas[b];
     var pa = (A1.uids.indexOf(me) >= 0 ? 0 : 2) + (A1.status === 'aguardando' ? 0 : 1), pb = (B1.uids.indexOf(me) >= 0 ? 0 : 2) + (B1.status === 'aguardando' ? 0 : 1);
     return pa - pb || (B1.atualizadaEm || 0) - (A1.atualizadaEm || 0);
   });
-  var jogando = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status !== 'aguardando' && m.uids.indexOf(me) < 0; }).length;
+  var jogando = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && m.status !== 'aguardando' && m.uids.indexOf(me) < 0; }).length;
   var h = '<div class="sec">Placa! · jogo de cartas</div><div class="card pl-card">' +
     '<div class="row" style="gap:12px;align-items:flex-start"><div class="pl-leque">' + cartaHTML('A.ped.1', 'mini', '', 'span') + cartaHTML('L.7.1', 'mini', '', 'span') + cartaHTML('W.s4.1', 'mini', '', 'span') + '</div>' +
     '<div style="flex:1;min-width:0"><h3 style="margin:0 0 2px">Mesa online, de 2 a 6 pessoas</h3><p class="small mut" style="margin:0">Combine cor ou número, zere a mão e grite "Placa!" na penúltima carta. Ranking próprio, separado do quiz e da corrida.</p></div></div>' +
@@ -4714,8 +5125,8 @@ function secaoPlaca() {
 
 // atalho no Início
 function cartaoPlacaInicio() {
-  var me = S.user.uid, abertas = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status === 'aguardando' && m.uids.indexOf(me) < 0; }).length;
-  var minhas = Object.keys(D.mesas).filter(function (k) { return D.mesas[k].uids.indexOf(me) >= 0; }).length;
+  var me = S.user.uid, abertas = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && m.status === 'aguardando' && m.uids.indexOf(me) < 0; }).length;
+  var minhas = Object.keys(D.mesas).filter(function (k) { return D.mesas[k].tipo !== 'super' && D.mesas[k].uids.indexOf(me) >= 0; }).length;
   var sub = minhas ? 'Você está em ' + minhas + ' mesa' + (minhas > 1 ? 's' : '') : abertas ? abertas + ' mesa' + (abertas > 1 ? 's' : '') + ' esperando gente' : 'Crie uma mesa e chame o time';
   return '<button class="pvez pl-ini" data-a="placaIr"><span class="pl-leque">' + cartaHTML('A.ped.1', 'mini', '', 'span') + cartaHTML('L.7.1', 'mini', '', 'span') + cartaHTML('W.s4.1', 'mini', '', 'span') + '</span><span style="flex:1;text-align:left"><b>Placa! · jogo de cartas</b><span>' + sub + '</span></span><span class="tag nv">Jogar</span></button>';
 }
@@ -5101,7 +5512,7 @@ function telaGaragem() {
   var sd = GS.saldo, h = '';
   h += '<div class="card gsaldo"><div class="row between" style="align-items:flex-end"><div><div class="tiny" style="opacity:.75;letter-spacing:.06em">SEUS CRÉDITOS</div><div class="gnum">' + (sd ? nCred(sd.saldo) : '…') + '</div></div>' +
     '<button class="btn sm" style="background:rgba(255,255,255,.12);color:#fff" data-a="garExtrato">Extrato</button></div>' +
-    '<p class="small" style="opacity:.8;margin:8px 0 0">Você ganha créditos com os pontos de cada rodada (quiz + corrida), com ' + Garagem.PONTOS_VITORIA_PLACA + ' por vitória no Placa! contra pessoas e com os treinos da corrida (40% dos pontos, sem teto). Os créditos acumulam para sempre.</p></div>';
+    '<p class="small" style="opacity:.8;margin:8px 0 0">Você ganha créditos com os pontos de cada rodada (quiz + corrida), com ' + Garagem.PONTOS_VITORIA_PLACA + ' por vitória no Placa! ou no Super Aura contra pessoas e com os treinos da corrida (40% dos pontos, sem teto). Os créditos acumulam para sempre.</p></div>';
   h += '<div class="seg">' + [['minha', 'Garagem'], ['0km', '0 km'], ['retomados', 'Retomados'], ['mercado', 'Mercado'], ['precos', 'Preços']].map(function (a) {
     return '<button class="' + (GS.aba === a[0] ? 'on' : '') + '" data-a="garAba" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
   h += garMultas();
@@ -5557,6 +5968,264 @@ var A_DUELO = {
   duelRanking: function () { DU.tela = false; S.tab = 'ranking'; S.rankModo = 'duelos'; R(); window.scrollTo(0, 0); },
   duelVerDepois: function () { fecharOv(); DU.tela = true; S.tab = 'jogar'; R(); window.scrollTo(0, 0); },
   duelCorrer: function (v) { var p = v.split('|'); abrirCorridaDuelo(p[0], parseInt(p[1], 10)); }
+};
+
+/* ================== SUPER AURA (cartas no estilo Super Trunfo) ==================
+   Mesa pública em mesas/{id} (tipo "super"); a carta do topo da sua pilha em maos/{id}_{uid}. Toda jogada passa pelo servidor. */
+var SP = null;
+var SA_COR = ['#B8860B', '#17935F', '#2F7FE0', '#7B4FD6', '#EC7000', '#D23F3F', '#0E2A6B', '#B8860B'];
+function saNome(id) { return id === SuperAura.SUPER ? 'Super Aura' : ((Garagem.CATALOGO[id] || {}).nome || id); }
+function saFoto(id) { var f = window.FOTOS_CARROS && FOTOS_CARROS[id]; return f ? '<img src="' + f.foto + '" alt="">' : ''; }
+function superMesas() { return Object.keys(D.mesas).filter(function (k) { return D.mesas[k].tipo === 'super'; }); }
+
+/* ---------- cartas ---------- */
+// opts: {jogar: true} atributos viram botões; {atr: 'vel'} destaca um atributo; cls: classes extras
+function saCarta(id, opts) {
+  opts = opts || {};
+  var c = SuperAura.carta(id); if (!c) return '';
+  var h = '<div class="sa-c' + (c.super ? ' sup' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--g:' + SA_COR[c.grupo] + '">' +
+    '<div class="sa-h"><span class="sa-cod">' + c.cod + '</span><b>' + esc(saNome(id)) + '</b></div><div class="sa-f">' + saFoto(id) + '</div><div class="sa-at">';
+  SuperAura.ATRS.forEach(function (a) {
+    var on = opts.atr === a.k, tag = opts.jogar ? 'button' : 'div';
+    h += '<' + tag + ' class="sa-a' + (on ? ' on' : '') + '"' + (opts.jogar ? ' data-a="superEscolher" data-v="' + a.k + '"' : '') + '><span>' + a.e + ' ' + a.nome + (a.menor ? ' <i>menor vence</i>' : '') + '</span><b>' + SuperAura.valorTxt(id, a.k) + '</b></' + tag + '>';
+  });
+  h += '</div>' + (c.super ? '<div class="sa-sup">★ Vence todas, menos as cartas A</div>' : '') + '</div>';
+  return h;
+}
+// carta pequena da revelação: só o atributo escolhido
+function saMini(id, atr, cls) {
+  var c = SuperAura.carta(id);
+  return '<div class="sa-m' + (c.super ? ' sup' : '') + (cls ? ' ' + cls : '') + '" style="--g:' + SA_COR[c.grupo] + '"><div class="sa-h"><span class="sa-cod">' + c.cod + '</span><b>' + esc(saNome(id)) + '</b></div><div class="sa-f">' + saFoto(id) + '</div>' +
+    '<div class="sa-v">' + (c.super ? '★ SUPER' : SuperAura.valorTxt(id, atr)) + '</div></div>';
+}
+function saVerso(n) { return '<div class="sa-verso"><span>SUPER<br>AURA</span>' + (n != null ? '<i>' + n + '</i>' : '') + '</div>'; }
+function saLeque() { return '<span class="sa-leque">' + saMini('vento', 'vel') + saMini(SuperAura.SUPER, 'vel') + saMini('besouro', 'vel') + '</span>'; }
+
+/* ---------- aba Jogar e Início ---------- */
+function secaoSuper() {
+  var me = S.user.uid, ids = superMesas().filter(function (k) { var m = D.mesas[k]; return m.status === 'aguardando' || m.uids.indexOf(me) >= 0; });
+  ids.sort(function (a, b) { var A1 = D.mesas[a], B1 = D.mesas[b]; return (B1.uids.indexOf(me) >= 0) - (A1.uids.indexOf(me) >= 0) || (B1.atualizadaEm || 0) - (A1.atualizadaEm || 0); });
+  var h = '<div class="sec" id="sec-super">Super Aura · cartas</div><div class="card sa-card"><div class="row" style="gap:12px;align-items:center">' + saLeque() +
+    '<div style="flex:1;min-width:0"><h3 style="margin:0 0 2px">Quem tem o carro mais forte?</h3><p class="small mut" style="margin:0">Escolha um atributo e leve as cartas da mesa. 28 cartas, de 2 a 4 pessoas, partidas de 5 minutos.</p></div></div>' +
+    '<button class="btn lar full" style="margin-top:12px" data-a="superCriar">Jogar Super Aura</button>';
+  ids.forEach(function (k) {
+    var m = D.mesas[k], minha = m.uids.indexOf(me) >= 0, dono = jogDe(m.dono, null) || m.jogadores[0];
+    var st = (m.temRobo ? '<span class="tag" style="margin-right:4px">🤖 com robôs</span>' : '') + (m.status === 'aguardando' ? '<span class="tag nv">' + m.jogadores.length + ' de ' + m.lugares + ' lugares</span>' : '<span class="tag ok">Em jogo</span>');
+    h += '<div class="pl-mesa"><div class="pl-avs">' + m.jogadores.slice(0, 4).map(function (j) { return avJ(j, 'sm'); }).join('') + '</div>' +
+      '<div style="flex:1;min-width:0"><b class="small">Mesa de ' + esc(nomeExib(dono)) + '</b><div>' + st + '</div></div>' +
+      (minha ? '<button class="btn sm' + (m.status === 'jogando' ? ' lar' : '') + '" data-a="superAbrir" data-v="' + k + '">' + (m.status === 'aguardando' ? 'Ver mesa' : 'Abrir') + '</button>' : '<button class="btn sm lar" data-a="superEntrar" data-v="' + k + '">Entrar</button>') +
+      (ehAdm() && !minha ? '<button class="lnk tiny" data-a="superFecharMesa" data-v="' + k + '">Fechar</button>' : '') + '</div>';
+  });
+  var tid = tempAtivaId(), rk = tid ? calcSuper(tid).slice(0, 3) : [];
+  if (rk.length) h += '<div class="sa-rk"><span class="tiny mut">Mais vitórias na temporada</span>' + rk.map(function (x) { var j = jogDe(x.uid, x); return '<span class="row" style="gap:6px;align-items:center">' + avatar(j, x.uid, 'sm') + '<b class="small">' + esc(nomeExib(j)) + '</b><span class="tiny mut">' + x.vitorias + 'V</span></span>'; }).join('') + '</div>';
+  return h + '</div>';
+}
+function cartaoSuperInicio() {
+  var me = S.user.uid, minhas = superMesas().filter(function (k) { return D.mesas[k].uids.indexOf(me) >= 0 && D.mesas[k].status !== 'aguardando'; }).length;
+  var abertas = superMesas().filter(function (k) { var m = D.mesas[k]; return m.status === 'aguardando' && m.uids.indexOf(me) < 0; }).length;
+  var sub = minhas ? 'Você tem partida em andamento' : abertas ? abertas + ' mesa' + (abertas > 1 ? 's' : '') + ' esperando gente' : 'Cartas no estilo Super Trunfo';
+  return '<button class="pvez pl-ini sa-ini" data-a="superIr">' + saLeque() + '<span style="flex:1;text-align:left"><b>Super Aura · cartas</b><span>' + sub + '</span></span><span class="tag nv">Jogar</span></button>';
+}
+
+/* ---------- abrir / fechar ---------- */
+function abrirSuper(mid) {
+  if (typeof fecharMesaPlaca === 'function') fecharMesaPlaca(true);
+  fecharSuper(true);
+  SP = { mid: mid, mesa: null, carta: null, n: 0, unsub: [], revVista: 0 };
+  var uid = S.user.uid;
+  SP.unsub.push(B.ouvirDoc('mesas/' + mid, function (m) {
+    if (!SP || SP.mid !== mid) return;
+    var antes = SP.mesa; SP.mesa = m; superEventos(antes, m); desenharSuper(); agendarSuperRobo();
+  }));
+  SP.unsub.push(B.ouvirDoc('maos/' + mid + '_' + uid, function (d) {
+    if (!SP || SP.mid !== mid) return;
+    SP.carta = d && d.cartas && d.cartas[0] || null; SP.n = (d && d.n) || 0; desenharSuper();
+  }));
+  SP.relogio = setInterval(tiqueSuper, 1000);
+  if (B.superRobos) B.superRobos(mid);
+  abrirOv('<div class="pmesa"><div class="loading" style="color:#fff"><div class="spin"></div><div>Abrindo a mesa…</div></div></div>');
+  $('#ov').classList.add('pl', 'sa');
+}
+function fecharSuper(semRender) {
+  if (!SP) return;
+  limpar(SP.unsub); clearInterval(SP.relogio); clearTimeout(SP.tRobo); SP = null;
+  var o = $('#ov'); o.className = ''; o.innerHTML = ''; document.body.style.overflow = '';
+  if (!semRender) R();
+}
+function superEventos(antes, m) {
+  if (!m) return;
+  var me = S.user.uid;
+  SP.novaRev = !!(antes && m.rev && (!antes.rev || antes.rev.s !== m.rev.s));
+  if (SP.novaRev) {
+    if (m.status === 'fim') som('fim');
+    else if (m.rev.venc === me) som('placa');
+    else if (m.rev.empate && m.rev.empate.length) som('compra');
+    else som('jogar');
+    if (m.rev.venc === me || m.rev.regra === 'super') try { navigator.vibrate && navigator.vibrate(50); } catch (e) { }
+  }
+  var vez = m.status === 'jogando' && m.uids[m.vez] === me;
+  if (vez && !SP.vezAntes && antes) setTimeout(function () { som('vez'); }, 900);
+  SP.vezAntes = vez;
+}
+// robô na vez, ou alguém que estourou o tempo de escolha: quem está na mesa pede ao servidor
+function agendarSuperRobo() {
+  if (!SP) return;
+  clearTimeout(SP.tRobo);
+  var m = SP.mesa, quando = SuperAura.roboPendente(m); if (!quando) return;
+  var mid = SP.mid, espera = Math.max(300, Math.min(31000, quando - Date.now()));
+  if (SP.tent > 6) espera = Math.max(espera, 2000);
+  SP.tRobo = setTimeout(function () {
+    if (!SP || SP.mid !== mid) return;
+    B.chamar('superAura', { op: 'robo', mesaId: mid }).then(function (r) {
+      if (!SP || SP.mid !== mid) return;
+      if (r && r.feito) SP.tent = 0; else { SP.tent = (SP.tent || 0) + 1; if (SP.tent < 40) agendarSuperRobo(); }
+    }).catch(function () { if (SP && SP.mid === mid) { SP.tent = (SP.tent || 0) + 1; if (SP.tent < 40) setTimeout(agendarSuperRobo, 2500); } });
+  }, espera);
+}
+function superChamar(op, extra) {
+  if (!SP || SP.ocupado) return Promise.resolve();
+  var d = { op: op, mesaId: SP.mid }; Object.keys(extra || {}).forEach(function (k) { d[k] = extra[k]; });
+  SP.ocupado = true;
+  return B.chamar('superAura', d).then(function (r) { if (SP) SP.ocupado = false; return r; })
+    .catch(function (e) { if (SP) SP.ocupado = false; som('erro'); toast(msgErro(e)); });
+}
+function mmss(ms) { ms = Math.max(0, ms); var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function tiqueSuper() {
+  if (!SP || !SP.mesa) return;
+  var o = $('#ov'), now = Date.now();
+  o.querySelectorAll('[data-ate]').forEach(function (el) {
+    var t = Number(el.getAttribute('data-ate')) - now;
+    el.textContent = el.getAttribute('data-fmt') === 's' ? Math.max(0, Math.ceil(t / 1000)) + 's' : mmss(t);
+    if (t < 10000) el.classList.add('urg');
+  });
+}
+
+/* ---------- desenho ---------- */
+function desenharSuper() {
+  if (!SP) return;
+  var m = SP.mesa, me = S.user.uid, o = $('#ov');
+  if (!m) { o.innerHTML = '<div class="pmesa"><div class="loading" style="color:#fff"><div>Mesa não encontrada.</div><button class="btn wh" data-a="superFechar">Voltar</button></div></div>'; return; }
+  var jogo = m.status === 'jogando';
+  var h = '<div class="pmesa"><div class="ptopo"><div class="row" style="align-items:center">' + wm(20) + '<span class="pill-game sa-pill">SUPER AURA</span>' +
+    (jogo ? '<span class="sa-tempo" title="Tempo de partida">⏱ <span data-ate="' + m.terminaEm + '">' + mmss(m.terminaEm - Date.now()) + '</span></span>' : '') + '</div><div class="row" style="gap:8px">' +
+    (jogo ? '<button class="xbtn" data-a="superMenu" aria-label="Menu da mesa">⋯</button>' : '') +
+    '<button class="xbtn" data-a="superFechar" aria-label="Fechar">✕</button></div></div>';
+  if (m.status === 'aguardando') h += salaSuper(m, me);
+  else if (m.status === 'cancelada') h += fimSimples('Mesa cancelada', 'Todo mundo saiu antes de começar.').replace('placaFechar', 'superFechar');
+  else h += mesaSuper(m, me);
+  o.innerHTML = h + '</div>';
+  SP.novaRev = false;
+}
+function salaSuper(m, me) {
+  var dono = m.dono === me, dentro = m.uids.indexOf(me) >= 0;
+  var h = '<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="qtema" style="text-align:center">Sala de espera</div>' +
+    '<h2 style="font-size:24px;font-weight:900;text-align:center;margin:4px 0 16px">' + m.jogadores.length + ' de ' + m.lugares + ' lugares ocupados</h2><div class="plugares">';
+  for (var i = 0; i < m.lugares; i++) {
+    var j = m.jogadores[i];
+    h += j ? '<div class="plugar">' + avJ(j) + '<b>' + esc(nomeJ(j)) + '</b>' + (j.uid === m.dono ? '<span>criou a mesa</span>' : j.bot ? '<span>robô</span>' : '<span>na mesa</span>') + '</div>'
+      : '<div class="plugar vazio"><span class="av" style="background:rgba(255,255,255,.08)">+</span><b>Lugar livre</b><span>esperando</span></div>';
+  }
+  h += '</div><p class="small" style="opacity:.75;text-align:center;margin-top:14px">A partida começa sozinha quando a mesa lotar. As 28 cartas são embaralhadas e divididas entre todos.</p></div>';
+  if (!dentro) h += '<button class="btn lar full" data-a="superEntrar" data-v="' + SP.mid + '">Sentar na mesa</button>';
+  if (dono && m.jogadores.length >= 2) h += '<button class="btn lar full" data-a="superIniciar">Começar com ' + m.jogadores.length + ' pessoas</button>';
+  if (dono && m.jogadores.length < m.lugares) h += '<button class="btn wh full" style="margin-top:10px" data-a="superRobos">🤖 Completar com robôs e começar</button><div class="tiny" style="opacity:.7;text-align:center;margin-top:6px">Partidas com robôs não dão créditos nem contam no ranking.</div>';
+  if (dentro) h += '<button class="btn gh full" style="margin-top:10px;background:rgba(255,255,255,.1);color:#fff" data-a="superSair">Sair da mesa</button>';
+  return h;
+}
+function mesaSuper(m, me) {
+  var eu = m.uids.indexOf(me), minhaVez = m.status === 'jogando' && eu === m.vez, vezJ = m.jogadores[m.vez] || {};
+  var h = '<div class="pops">';
+  m.jogadores.forEach(function (j, idx) {
+    var n = (m.nCartas || {})[j.uid] || 0;
+    h += '<div class="pop' + (idx === m.vez && m.status === 'jogando' ? ' vez' : '') + (n ? '' : ' fora') + '">' + avJ(j, 'sm') + '<b>' + (j.uid === me ? 'Você' : esc(nomeJ(j))) + '</b><span class="pnc">' + (n ? n + ' carta' + (n === 1 ? '' : 's') : 'sem cartas') + '</span></div>';
+  });
+  h += '</div>';
+  // última rodada
+  var rv = m.rev;
+  if (rv) {
+    var a = SuperAura.ATR[rv.atr];
+    h += '<div class="sa-rev' + (SP.novaRev ? ' nova' : '') + '"><div class="tiny" style="opacity:.75;text-align:center">Rodada ' + rv.s + ' · ' + a.e + ' ' + a.nome + (a.menor ? ' (menor vence)' : '') + '</div><div class="sa-revc">' +
+      rv.ordem.map(function (u) {
+        var j = m.jogadores.filter(function (x) { return x.uid === u; })[0] || {}, cls = rv.venc === u ? 'ganhou' : (rv.empate || []).indexOf(u) >= 0 ? 'empatou' : 'perdeu';
+        return '<div class="sa-rj ' + cls + '">' + saMini(rv.cartas[u], rv.atr) + '<span>' + (u === me ? 'Você' : esc(nomeJ(j))) + '</span></div>';
+      }).join('') + '</div></div>';
+  }
+  h += '<div class="plog" aria-live="polite">' + esc((m.ultimo && m.ultimo.t) || '') + (m.nMonte ? ' <span class="sa-monte">Monte do empate: ' + m.nMonte + '</span>' : '') + '</div>';
+  var votos = m.votosEncerrar || [];
+  if (votos.length && m.status === 'jogando') {
+    var votei = votos.indexOf(me) >= 0, nh = m.jogadores.filter(function (j) { return !j.bot; }).length;
+    h += '<div class="paviso">Proposta de <b>encerrar a partida</b> sem resultado: ' + votos.length + ' de ' + nh + ' concordam. ' +
+      (votei ? '<button class="btn sm" data-a="superEncerrar" data-v="nao">Retirar meu voto</button>' : '<button class="btn sm lar" data-a="superEncerrar" data-v="sim">Concordar</button>') + '</div>';
+  }
+  if (m.status === 'fim' || m.status === 'encerrada') return h + fimSuper(m, me);
+  if (eu < 0) return h + '<div class="paviso">Você não está nesta mesa.</div>';
+  // minha carta
+  var limite = (m.ultimaJogadaEm || 0) + SuperAura.VEZ_MS;
+  var status = !SP.carta ? 'Você ficou sem cartas. Acompanhe até o fim.' : minhaVez ? 'Sua vez: toque no atributo mais forte' : 'Vez de ' + esc(nomeJ(vezJ)) + ' escolher';
+  h += '<div class="pminha sa-minha' + (minhaVez ? ' vez' : '') + '"><div class="row between" style="gap:8px"><span class="pstat">' + status + '</span>' +
+    (m.status === 'jogando' && SP.carta ? '<span class="sa-vez" data-ate="' + limite + '" data-fmt="s">' + Math.max(0, Math.ceil((limite - Date.now()) / 1000)) + 's</span>' : '') + '</div>';
+  if (SP.carta) h += '<div class="sa-pilha">' + saCarta(SP.carta, { jogar: minhaVez }) + '</div>';
+  h += '</div>';
+  if (SP.menu) h += '<div class="pfolha" role="dialog" aria-label="Menu da mesa"><div class="pfolha-in"><b>Mesa</b>' +
+    ((m.votosEncerrar || []).indexOf(me) >= 0 ? '<button class="btn full" data-a="superEncerrar" data-v="nao">Retirar proposta de encerrar</button>' : '<button class="btn full" data-a="superEncerrar" data-v="sim">Propor encerrar a partida</button>') +
+    '<p class="tiny" style="color:var(--mut);margin:4px 0 0">Encerrar só acontece com o aceite de todos e não conta no ranking.</p>' +
+    '<button class="btn gh full" data-a="superRegras">Ver as regras do Super Aura</button><button class="btn gh full" data-a="superMenu">Fechar menu</button></div></div>';
+  return h;
+}
+function fimSuper(m, me) {
+  var bt = (m.uids.indexOf(me) >= 0 ? '<button class="btn lar full" data-a="superRevanche">' + (m.revanche ? 'Ir para a revanche' : 'Revanche') + '</button>' : '') +
+    '<button class="btn gh full" style="margin-top:10px;background:rgba(255,255,255,.1);color:#fff" data-a="superFechar">Voltar</button>';
+  if (m.status === 'encerrada') return '<div class="pfim"><h2>Partida encerrada</h2><p>Sem resultado: não conta no ranking.</p>' + bt + '</div>';
+  var v = m.jogadores.filter(function (j) { return j.uid === m.vencedor; })[0], venci = m.vencedor === me;
+  var h = '<div class="pfim"><div class="pfim-ic">' + (venci ? '🏆' : '🏁') + '</div><h2>' + (venci ? 'Você venceu!' : esc(v ? nomeJ(v) : 'Alguém') + ' venceu') + '</h2>';
+  var ord = m.jogadores.slice().sort(function (a, b) { return ((m.nCartas || {})[b.uid] || 0) - ((m.nCartas || {})[a.uid] || 0); });
+  h += '<div class="pfim-l">' + ord.map(function (j) { var n = (m.nCartas || {})[j.uid] || 0; return '<div class="row between"><span class="row" style="gap:8px">' + avJ(j, 'sm') + esc(nomeJ(j)) + '</span><b>' + n + ' carta' + (n === 1 ? '' : 's') + (j.uid === m.vencedor ? ' 🏆' : '') + '</b></div>'; }).join('') + '</div>';
+  h += '<p class="small" style="opacity:.75;margin:0">' + (m.temRobo ? 'Partida com robôs: não dá créditos nem conta no ranking.' : venci ? '+' + Garagem.PONTOS_VITORIA_PLACA + ' créditos na sua Garagem.' : m.rodada + ' rodadas jogadas.') + '</p>';
+  return h + bt + '</div>';
+}
+
+/* ---------- ações ---------- */
+function superCriarMesa(n, robo) {
+  fecharModal();
+  B.chamar('superAura', { op: 'criar', lugares: n }).then(function (r) {
+    if (!r || !r.mesaId) return;
+    if (!robo) { abrirSuper(r.mesaId); return; }
+    return B.chamar('superAura', { op: 'robos', mesaId: r.mesaId }).then(function () { abrirSuper(r.mesaId); });
+  }).catch(function (e) { toast(msgErro(e)); });
+}
+var A_SUPER = {
+  superCriar: function () {
+    abrirModal('<h3>Nova partida de Super Aura</h3><p class="mut small" style="margin-bottom:4px"><b>Mesa com o time:</b> quantos lugares? Começa quando lotar, ou antes, se você quiser.</p><div class="pl-lug">' +
+      [2, 3, 4].map(function (n) { return '<button class="btn ' + (n === 2 ? 'lar' : 'gh') + '" data-a="superCriarN" data-v="' + n + '">' + n + '</button>'; }).join('') +
+      '</div><p class="mut small" style="margin:16px 0 4px"><b>🤖 Contra robôs, agora:</b> quantos jogadores no total, contando você? Não dá créditos.</p><div class="pl-lug">' +
+      [2, 3, 4].map(function (n) { return '<button class="btn gh" data-a="superCriarRobo" data-v="' + n + '">' + n + '</button>'; }).join('') +
+      '</div><div class="mact"><button class="btn gh" data-a="fecharModal">Cancelar</button></div>');
+  },
+  superCriarN: function (v) { superCriarMesa(parseInt(v, 10), false); },
+  superCriarRobo: function (v) { superCriarMesa(parseInt(v, 10), true); },
+  superEntrar: function (v) { B.chamar('superAura', { op: 'entrar', mesaId: v }).then(function () { abrirSuper(v); }).catch(function (e) { toast(msgErro(e)); }); },
+  superAbrir: function (v) { abrirSuper(v); },
+  superIr: function () { S.tab = 'jogar'; S.manterScroll = false; R(); setTimeout(function () { var x = $('#sec-super'); if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }, 60); },
+  superFechar: function () { fecharSuper(); },
+  superSair: function () { superChamar('sair').then(function () { fecharSuper(); }); },
+  superIniciar: function () { superChamar('iniciar'); },
+  superRobos: function () { superChamar('robos'); },
+  superEscolher: function (v) {
+    var m = SP && SP.mesa; if (!m) return;
+    if (m.status !== 'jogando' || m.uids[m.vez] !== S.user.uid) { toast('Espere a sua vez.'); return; }
+    superChamar('escolher', { atr: v });
+  },
+  superMenu: function () { SP.menu = !SP.menu; desenharSuper(); },
+  superEncerrar: function (v) { SP.menu = false; superChamar('votarEncerrar', { sim: v !== 'nao' }); },
+  superRevanche: function () {
+    var m = SP.mesa;
+    if (m.revanche) { abrirSuper(m.revanche); return; }
+    superChamar('revanche').then(function (r) { if (r && r.mesaId) abrirSuper(r.mesaId); });
+  },
+  superRegras: function () { fecharSuper(); S.tab = 'regras'; S.manterScroll = false; R(); setTimeout(function () { var x = $('#regras-super'); if (x) x.scrollIntoView(); }, 50); },
+  superFecharMesa: function (v) {
+    abrirConfirma('Fechar esta mesa?', 'A partida acaba sem resultado para quem está nela.', 'Fechar mesa', function () { B.chamar('superAura', { op: 'fecharMesa', mesaId: v }).then(function () { toast('Mesa fechada.'); }).catch(function (e) { toast(msgErro(e)); }); }, true);
+  }
 };
 
 /* ================== TRILHA DA CORRIDA ==================
@@ -6503,6 +7172,7 @@ var A = {
   gerarQeq: function (v) { gerarQeq(v); }
 };
 Object.keys(A_PLACA).forEach(function (k) { A[k] = A_PLACA[k]; });
+Object.keys(A_SUPER).forEach(function (k) { A[k] = A_SUPER[k]; });
 Object.keys(A_GAR).forEach(function (k) { A[k] = A_GAR[k]; });
 Object.keys(A_DUELO).forEach(function (k) { A[k] = A_DUELO[k]; });
 // foto obrigatória para jogar: o objetivo é interação, todo mundo precisa ser reconhecível no ranking e nas mesas

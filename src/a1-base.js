@@ -10,7 +10,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-11-27g';
+var BUILD = '2026-12-01a';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -269,6 +269,7 @@ function criarDemo() {
       return { ok: true };
     }
     if (nome === 'placa') return demoPlaca(uid, jog, d, now);
+    if (nome === 'superAura') return demoSuper(uid, jog, d, now);
     if (nome === 'garagem') return demoGaragem(uid, jog, d, now);
     if (nome === 'duelo') return demoDuelo(uid, jog, d, now);
     if (nome === 'treino') {
@@ -448,6 +449,59 @@ function criarDemo() {
     }, 1100 + Math.random() * 700);
   }
   api.placaRobos = robos;
+  /* ---- Super Aura no modo demonstração ---- */
+  function superGravar(mid, E, antes) {
+    gravar('mesas/' + mid, SuperAura.publico(E));
+    gravar('montes/' + mid, SuperAura.privado(E));
+    E.uids.forEach(function (u) { gravar('maos/' + mid + '_' + u, SuperAura.mao(E, u, mid)); });
+    if (E.status === 'fim' && !E.temRobo && (!antes || antes.status !== 'fim')) gravar('placaPartidas/' + mid, SuperAura.resultado(E, mid));
+  }
+  function superEstado(mid) { var mesa = lerDoc('mesas/' + mid), priv = lerDoc('montes/' + mid); return mesa && priv ? SuperAura.compor(mesa, priv) : null; }
+  function demoSuper(uid, jog, d, now) {
+    var cfg = lerDoc('config/geral') || {};
+    if (d.op === 'criar') {
+      var id = 'S' + now.toString(36) + Math.floor(Math.random() * 1e4);
+      gravar('mesas/' + id, SuperAura.novaMesa({ uid: uid, jog: jog, lugares: d.lugares, now: now, temporadaId: cfg.temporadaAtiva || '' })); return { mesaId: id };
+    }
+    var mid = d.mesaId, mesa = lerDoc('mesas/' + mid);
+    if (!mesa) Logica.erro('Mesa não encontrada.');
+    if (d.op === 'entrar') {
+      var m2 = SuperAura.entrar(mesa, uid, jog, now);
+      if (m2.jogadores.length === m2.lugares) superGravar(mid, SuperAura.iniciar(m2, null, semente(), now)); else gravar('mesas/' + mid, m2);
+    } else if (d.op === 'sair') gravar('mesas/' + mid, SuperAura.sair(mesa, uid, now));
+    else if (d.op === 'iniciar') superGravar(mid, SuperAura.iniciar(mesa, uid, semente(), now));
+    else if (d.op === 'robos') superGravar(mid, SuperAura.iniciar(SuperAura.addRobos(mesa, uid, now), null, semente(), now));
+    else if (d.op === 'revanche') {
+      if (mesa.revanche) return { mesaId: mesa.revanche };
+      var nova = SuperAura.novaMesa({ uid: uid, jog: jog, lugares: mesa.lugares, now: now, temporadaId: cfg.temporadaAtiva || '' });
+      var nid = 'S' + now.toString(36) + Math.floor(Math.random() * 1e4);
+      mesa.uids.forEach(function (u) { if (u !== uid && /^demo-/.test(u) && col('jogadores')[u]) nova = SuperAura.entrar(nova, u, col('jogadores')[u], now); });
+      if (mesa.temRobo && nova.jogadores.length < nova.lugares) nova = SuperAura.addRobos(nova, uid, now);
+      mesa.revanche = nid; gravar('mesas/' + mid, mesa);
+      if (nova.jogadores.length === nova.lugares) superGravar(nid, SuperAura.iniciar(nova, null, semente(), now)); else gravar('mesas/' + nid, nova);
+      superRobos(nid); return { mesaId: nid };
+    } else if (d.op === 'fecharMesa') { mesa.status = 'encerrada'; mesa.aberta = false; mesa.fimEm = now; gravar('mesas/' + mid, mesa); }
+    else {
+      var E = superEstado(mid); if (!E) Logica.erro('A partida ainda não começou.');
+      if (d.op === 'robo') { var R2 = SuperAura.acaoRobo(E, now); if (R2) superGravar(mid, R2, mesa); superRobos(mid); return { feito: !!R2 }; }
+      superGravar(mid, SuperAura.acao(E, uid, { op: d.op, atr: d.atr, sim: d.sim }, now), mesa);
+    }
+    superRobos(mid);
+    return { ok: true };
+  }
+  // na demonstração, as pessoas fictícias da mesa jogam como robôs
+  var _sRobo = {};
+  function superRobos(mid) {
+    clearTimeout(_sRobo[mid]);
+    _sRobo[mid] = setTimeout(function () {
+      var E = superEstado(mid); if (!E || !usuario || E.status !== 'jogando') return;
+      var eu = usuario.uid, antes = lerDoc('mesas/' + mid);
+      var E2 = SuperAura.acaoRobo(E, Date.now(), function (u) { return u !== eu; });
+      if (E2) superGravar(mid, E2, antes);
+      superRobos(mid);
+    }, 800);
+  }
+  api.superRobos = superRobos;
   if (!db || !db.cols) { db = { cols: {}, contas: {} }; semearDemo(db); salvar(); }
   return api;
 }

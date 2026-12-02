@@ -48,7 +48,7 @@ function versoHTML(extra, attrs, n) {
 function minhasMesasVez() {
   if (!S.user) return [];
   var me = S.user.uid;
-  return Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status === 'jogando' && m.jogadores[m.vez] && m.jogadores[m.vez].uid === me; });
+  return Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && m.status === 'jogando' && m.jogadores[m.vez] && m.jogadores[m.vez].uid === me; });
 }
 function avisoVezPlaca() {
   var l = minhasMesasVez();
@@ -57,13 +57,13 @@ function avisoVezPlaca() {
 }
 function secaoPlaca() {
   var me = S.user.uid;
-  var ids = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status === 'aguardando' || m.uids.indexOf(me) >= 0; });
+  var ids = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && (m.status === 'aguardando' || m.uids.indexOf(me) >= 0); });
   ids.sort(function (a, b) {
     var A1 = D.mesas[a], B1 = D.mesas[b];
     var pa = (A1.uids.indexOf(me) >= 0 ? 0 : 2) + (A1.status === 'aguardando' ? 0 : 1), pb = (B1.uids.indexOf(me) >= 0 ? 0 : 2) + (B1.status === 'aguardando' ? 0 : 1);
     return pa - pb || (B1.atualizadaEm || 0) - (A1.atualizadaEm || 0);
   });
-  var jogando = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status !== 'aguardando' && m.uids.indexOf(me) < 0; }).length;
+  var jogando = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && m.status !== 'aguardando' && m.uids.indexOf(me) < 0; }).length;
   var h = '<div class="sec">Placa! · jogo de cartas</div><div class="card pl-card">' +
     '<div class="row" style="gap:12px;align-items:flex-start"><div class="pl-leque">' + cartaHTML('A.ped.1', 'mini', '', 'span') + cartaHTML('L.7.1', 'mini', '', 'span') + cartaHTML('W.s4.1', 'mini', '', 'span') + '</div>' +
     '<div style="flex:1;min-width:0"><h3 style="margin:0 0 2px">Mesa online, de 2 a 6 pessoas</h3><p class="small mut" style="margin:0">Combine cor ou número, zere a mão e grite "Placa!" na penúltima carta. Ranking próprio, separado do quiz e da corrida.</p></div></div>' +
@@ -85,8 +85,8 @@ function secaoPlaca() {
 
 // atalho no Início
 function cartaoPlacaInicio() {
-  var me = S.user.uid, abertas = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.status === 'aguardando' && m.uids.indexOf(me) < 0; }).length;
-  var minhas = Object.keys(D.mesas).filter(function (k) { return D.mesas[k].uids.indexOf(me) >= 0; }).length;
+  var me = S.user.uid, abertas = Object.keys(D.mesas).filter(function (k) { var m = D.mesas[k]; return m.tipo !== 'super' && m.status === 'aguardando' && m.uids.indexOf(me) < 0; }).length;
+  var minhas = Object.keys(D.mesas).filter(function (k) { return D.mesas[k].tipo !== 'super' && D.mesas[k].uids.indexOf(me) >= 0; }).length;
   var sub = minhas ? 'Você está em ' + minhas + ' mesa' + (minhas > 1 ? 's' : '') : abertas ? abertas + ' mesa' + (abertas > 1 ? 's' : '') + ' esperando gente' : 'Crie uma mesa e chame o time';
   return '<button class="pvez pl-ini" data-a="placaIr"><span class="pl-leque">' + cartaHTML('A.ped.1', 'mini', '', 'span') + cartaHTML('L.7.1', 'mini', '', 'span') + cartaHTML('W.s4.1', 'mini', '', 'span') + '</span><span style="flex:1;text-align:left"><b>Placa! · jogo de cartas</b><span>' + sub + '</span></span><span class="tag nv">Jogar</span></button>';
 }

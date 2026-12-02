@@ -148,7 +148,7 @@ exports.placa = onCall((req) => {
     return db.runTransaction(async (tx) => {
       const mRef = db.doc('mesas/' + mid);
       const mesa = dados(await tx.get(mRef));
-      if (!mesa) throw new HttpsError('not-found', 'Mesa não encontrada.');
+      if (!mesa || mesa.tipo === 'super') throw new HttpsError('not-found', 'Mesa não encontrada.');
       const now = Date.now();
 
       if (op === 'entrar' || op === 'sair' || op === 'iniciar') {
@@ -214,6 +214,89 @@ exports.placa = onCall((req) => {
       const E2 = P.acao(E, uid, acao, now);
       gravarEstado(tx, mid, E2, mesa);
       return { ok: true };
+    });
+  });
+});
+
+/* ================== SUPER AURA ==================
+   Cartas no estilo Super Trunfo. Usa as mesmas coleções do Placa! (mesas, montes, maos, placaPartidas) com tipo "super".
+   A pilha de cada pessoa fica no servidor; cada um só lê a carta do topo da própria pilha. */
+const SA = require('./superaura');
+function gravarSuper(tx, mid, E, antes) {
+  tx.set(db.doc('mesas/' + mid), SA.publico(E));
+  tx.set(db.doc('montes/' + mid), SA.privado(E));
+  E.uids.forEach((u) => tx.set(db.doc('maos/' + mid + '_' + u), SA.mao(E, u, mid)));
+  if (E.status === 'fim' && !E.temRobo && (!antes || antes.status !== 'fim')) tx.set(db.doc('placaPartidas/' + mid), SA.resultado(E, mid));
+}
+exports.superAura = onCall((req) => {
+  const uid = uidDe(req);
+  const d = req.data || {};
+  const op = String(d.op || '');
+  return rodar(async () => {
+    if (op === 'criar') {
+      const [j, cfg] = await Promise.all([db.doc('jogadores/' + uid).get(), db.doc('config/geral').get()]);
+      const m = SA.novaMesa({ uid, jog: dados(j), lugares: d.lugares, now: Date.now(), temporadaId: (dados(cfg) || {}).temporadaAtiva || '' });
+      const ref = db.collection('mesas').doc();
+      await ref.set(m);
+      return { mesaId: ref.id };
+    }
+    const mid = texto(d.mesaId, 'mesaId');
+    return db.runTransaction(async (tx) => {
+      const mRef = db.doc('mesas/' + mid);
+      const mesa = dados(await tx.get(mRef));
+      if (!mesa || mesa.tipo !== 'super') throw new HttpsError('not-found', 'Mesa não encontrada.');
+      const now = Date.now();
+      if (op === 'entrar' || op === 'sair' || op === 'iniciar') {
+        const j = dados(await tx.get(db.doc('jogadores/' + uid)));
+        if (op === 'entrar') {
+          const m2 = SA.entrar(mesa, uid, j, now);
+          if (m2.jogadores.length === m2.lugares) gravarSuper(tx, mid, SA.iniciar(m2, null, semente(), now));
+          else tx.set(mRef, m2);
+        } else if (op === 'sair') tx.set(mRef, SA.sair(mesa, uid, now));
+        else gravarSuper(tx, mid, SA.iniciar(mesa, uid, semente(), now));
+        return { ok: true };
+      }
+      if (op === 'robos') {
+        gravarSuper(tx, mid, SA.iniciar(SA.addRobos(mesa, uid, now), null, semente(), now));
+        return { ok: true };
+      }
+      if (op === 'revanche') {
+        if (mesa.uids.indexOf(uid) < 0) throw new HttpsError('permission-denied', 'Você não estava nesta mesa.');
+        if (mesa.revanche) return { mesaId: mesa.revanche };
+        if (mesa.status !== 'fim' && mesa.status !== 'encerrada') throw new HttpsError('failed-precondition', 'A partida ainda não terminou.');
+        const [j, cfg] = await Promise.all([tx.get(db.doc('jogadores/' + uid)), tx.get(db.doc('config/geral'))]);
+        let nova = SA.novaMesa({ uid, jog: dados(j), lugares: mesa.lugares, now, temporadaId: (dados(cfg) || {}).temporadaAtiva || '' });
+        const ref = db.collection('mesas').doc();
+        const outrosHumanos = mesa.jogadores.filter((x) => !x.bot && x.uid !== uid).length;
+        if (mesa.temRobo && !outrosHumanos) gravarSuper(tx, ref.id, SA.iniciar(SA.addRobos(nova, uid, now), null, semente(), now));
+        else tx.set(ref, nova);
+        tx.update(mRef, { revanche: ref.id });
+        return { mesaId: ref.id };
+      }
+      if (op === 'fecharMesa') {
+        const [cfg, eu] = await Promise.all([tx.get(db.doc('config/geral')), tx.get(db.doc('jogadores/' + uid))]);
+        const c = dados(cfg), e = dados(eu);
+        const adm = (c && c.masterUid === uid) || (e && e.status === 'ativo' && e.papel === 'adm');
+        if (!adm) throw new HttpsError('permission-denied', 'Apenas administradores.');
+        tx.update(mRef, { status: 'encerrada', aberta: false, fimEm: now, atualizadaEm: now });
+        return { ok: true };
+      }
+      if (mesa.uids.indexOf(uid) < 0) throw new HttpsError('permission-denied', 'Você não está nesta mesa.');
+      if (mesa.status === 'aguardando' || mesa.status === 'cancelada') throw new HttpsError('failed-precondition', 'A partida ainda não começou.');
+      const priv = dados(await tx.get(db.doc('montes/' + mid)));
+      const E = SA.compor(mesa, priv);
+      if (op === 'robo') {
+        // vez de robô, ou pessoa que estourou o tempo: quem está na mesa pede e o servidor decide
+        const ER = SA.acaoRobo(E, now);
+        if (!ER) return { feito: false };
+        gravarSuper(tx, mid, ER, mesa);
+        return { feito: true };
+      }
+      if (op === 'escolher' || op === 'votarEncerrar') {
+        gravarSuper(tx, mid, SA.acao(E, uid, { op, atr: d.atr, sim: d.sim }, now), mesa);
+        return { ok: true };
+      }
+      throw new HttpsError('invalid-argument', 'Ação desconhecida.');
     });
   });
 });
