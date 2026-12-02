@@ -35,7 +35,7 @@
   };
   L.curva = function (t, k) { if (!t || t <= 0) return 0; return Math.round(100 * (1 - Math.exp(-t / (k || 40)))); };
   // pontos da corrida valendo na rodada: curva + bônus por tempo longo (a partir da Temporada 2)
-  L.BONUS_CORRIDA = [[300, 30], [400, 30]];
+  L.BONUS_CORRIDA = [[300, 20], [400, 30]];
   L.BONUS_DESDE = Date.UTC(2026, 10, 29);
   L.temBonus = function (temp) { return !!temp && (temp.inicio || 0) >= L.BONUS_DESDE; };
   L.bonusCorrida = function (t, temp) { if (!L.temBonus(temp)) return 0; var b = 0; L.BONUS_CORRIDA.forEach(function (x) { if (t > x[0]) b += x[1]; }); return b; };
