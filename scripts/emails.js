@@ -39,7 +39,7 @@ async function marca(campo, valor) { await db.doc('config/emails').set({ [campo]
       if (now - (t.encerradaEm || 0) > 8 * DIA) { await marca('fim_' + t.id, 'antiga'); continue; }
       const pl = (await db.collection('placar').get()).docs.map((d) => d.data()).filter((x) => x.temporadaId === t.id);
       const soma = {}, k = t.k || 40;
-      pl.forEach((x) => Object.keys(x.p || {}).forEach((u) => { const e = x.p[u]; if (!(e.qf || typeof e.q === 'number' || (e.tn || 0) > 0)) return; soma[u] = (soma[u] || 0) + (e.q || 0) * 10 + L.curva(e.c || 0, k); }));
+      pl.forEach((x) => Object.keys(x.p || {}).forEach((u) => { const e = x.p[u]; if (!(e.qf || typeof e.q === 'number' || (e.tn || 0) > 0)) return; soma[u] = (soma[u] || 0) + (e.q || 0) * 10 + L.pontosCorrida(e.c || 0, t); }));
       const js = await jogadores(), nomes = {}; (await db.collection('jogadores').get()).docs.forEach((d) => { nomes[d.id] = pn(d.data()); });
       const rk = Object.keys(soma).sort((a, b) => soma[b] - soma[a]);
       const top = rk.slice(0, 5).map((u) => ({ nome: nomes[u] || '—', pts: Math.round(soma[u]) }));

@@ -232,13 +232,13 @@ function calcSuper(tid) {
   return arr;
 }
 
-function linhasRodada(placar, k) {
+function linhasRodada(placar, k, temp) {
   var P = (placar && placar.p) || {}, out = [];
   Object.keys(P).forEach(function (uid) {
     var e = P[uid];
     var jogou = e.qf || typeof e.q === 'number' || (e.tn || 0) > 0;
     if (!jogou) return;
-    var q = e.q || 0, c = e.c || 0, cp = Logica.curva(c, k);
+    var q = e.q || 0, c = e.c || 0, cp = temp ? Logica.pontosCorrida(c, temp) : Logica.curva(c, k);
     out.push({ uid: uid, q: q, qms: e.qms || 0, qf: !!e.qf, c: c, cp: cp, qp: q * 10, total: q * 10 + cp, a: e.a || '', ap: e.ap, nm: e.nm, tn: e.tn || 0 });
   });
   out.sort(function (a, b) { return b.total - a.total || a.qms - b.qms || (a.ap || '').localeCompare(b.ap || ''); });
@@ -281,7 +281,7 @@ function calcTemporada(tid, fonteRod, fontePlac) {
   function add(uid, tipo, r) { (res.badges[uid] = res.badges[uid] || []).push({ tipo: tipo, rid: r ? r.id : tid, n: r ? r.n : null, tid: tid }); }
   rods.forEach(function (r) {
     if (now < r.inicio) return;
-    var linhas = linhasRodada(P[r.id], k);
+    var linhas = linhasRodada(P[r.id], k, temp);
     res.rod[r.id] = linhas;
     res.areaRod[r.id] = areasDe(linhas, 'rodada');
     linhas.forEach(function (l) {

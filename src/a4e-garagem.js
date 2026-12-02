@@ -9,7 +9,7 @@ function extratoJogo() {
   var uid = S.user.uid, h = '', lin = function (t, v, sub) { return '<div class="row between small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>' + t + (sub ? '<br><span class="tiny mut">' + sub + '</span>' : '') + '</span><b style="color:var(--ok)">+' + nCred(v) + '</b></div>'; };
   var k = (tempAtiva() || {}).k || 40, rods = Object.keys(D.placares || {}).map(function (rid) { var p = D.placares[rid], e = p && p.p && p.p[uid], r = D.rodadas && D.rodadas[rid]; return e && r ? { r: r, e: e } : null; }).filter(Boolean).sort(function (a, b) { return b.r.inicio - a.r.inicio; });
   if (rods.length) h += '<div class="sec" style="margin-top:14px">Rodadas da temporada</div>' + rods.map(function (x) {
-    var e = x.e, pq = (e.q || 0) * 10, pc = Logica.curva(e.c || 0, k), partes = [];
+    var e = x.e, pq = (e.q || 0) * 10, pc = Logica.pontosCorrida(e.c || 0, tempAtiva()), partes = [];
     if (typeof e.q === 'number' || e.qf) partes.push('quiz ' + (e.q || 0) + ' acerto' + ((e.q || 0) === 1 ? '' : 's') + ' (' + nCred(pq) + ')');
     if ((e.tn || 0) > 0) partes.push('corrida ' + fmtSeg(e.c || 0) + ' (' + nCred(pc) + ')');
     return lin('Rodada ' + x.r.n, pq + pc, partes.join(' · '));

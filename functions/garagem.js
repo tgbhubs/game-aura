@@ -93,8 +93,7 @@
     var total = 0;
     (placares || []).forEach(function (p) {
       var e = p && p.p && p.p[uid]; if (!e) return;
-      var k = ((temporadas || {})[p.temporadaId] || {}).k || 40;
-      total += (e.q || 0) * 10 + L.curva(e.c || 0, k);
+      total += (e.q || 0) * 10 + L.pontosCorrida(e.c || 0, (temporadas || {})[p.temporadaId]);
     });
     return total + (vitoriasPlaca || 0) * G.PONTOS_VITORIA_PLACA + (creditosTreino || 0);
   };
