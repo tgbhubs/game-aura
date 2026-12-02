@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'segunda | domingo | hora | lancamentos | teste'
+        description: 'segunda | domingo | hora | lancamentos | novidades | novidadesTeste | teste'
         default: 'teste'
 jobs:
   emails:

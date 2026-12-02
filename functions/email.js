@@ -90,6 +90,30 @@ function lancamentos(carros, mesTxt) {
   const corpo = p('Chegaram ' + carros.length + ' carros novos ao showroom da Garagem em ' + esc(mesTxt) + ':') + lista + p('Os créditos vêm da rodada, do treino, do Placa! e dos duelos.');
   return { assunto: 'Lançamentos de ' + mesTxt + ' na Garagem', html: moldura('Lançamentos do mês', corpo, { href: LINK, txt: 'Ver o showroom' }) };
 }
+// anúncio: novo jogo Super Aura + carros lançados no mês (com fotos hospedadas no GitHub Pages)
+function novidades(nome, carros, mesTxt) {
+  const IMG = LINK + 'assets/email/';
+  const td = (c) => '<td width="33%" valign="top" style="padding:4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FB;border-radius:10px">' +
+    '<tr><td><img src="' + IMG + c.id + '.jpg" width="160" alt="' + esc(c.nome) + '" style="display:block;width:100%;height:auto;border-radius:10px 10px 0 0"></td></tr>' +
+    '<tr><td style="padding:6px 8px 8px;font-size:13px;line-height:1.3;color:#14235E"><b>' + esc(c.nome) + '</b><br><span style="color:#5A6482">' + esc(c.tipo) + ' · ' + c.preco + ' cr</span></td></tr></table></td>';
+  let grade = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px">';
+  for (let i = 0; i < carros.length; i += 3) grade += '<tr>' + carros.slice(i, i + 3).map(td).join('') + '</tr>';
+  grade += '</table>';
+  const corpo = p('Oi, ' + esc(nome) + '! Dezembro chegou com duas novidades no Game Aura.') +
+    '<img src="' + IMG + 'super-aura.jpg" width="504" alt="Cartas do Super Aura" style="display:block;width:100%;height:auto;border-radius:12px;margin:0 0 16px">' +
+    '<h2 style="margin:0 0 10px;font-size:20px;color:#14235E">🃏 Novo jogo: Super Aura</h2>' +
+    p('Um jogo de cartas no estilo Super Trunfo, com os carros do Game Aura. Escolha o atributo mais forte da sua carta e leve as cartas da mesa.') +
+    '<ul style="margin:0 0 12px;padding-left:20px;color:#14235E">' +
+    li('28 cartas com velocidade, potência, 0–100 km/h, agilidade e preço') +
+    li('A carta <b>★ Super Aura</b> vence todas, menos as cartas <b>A</b>') +
+    li('De 2 a 4 pessoas, ou contra robôs; partidas de 5 minutos') +
+    li('Cada vitória contra colegas vale <b>30 créditos</b> na Garagem') + '</ul>' +
+    p('Está na aba <b>Jogar</b>, logo abaixo do Placa!.') +
+    '<h2 style="margin:18px 0 10px;font-size:20px;color:#14235E">🚗 ' + carros.length + ' lançamentos de ' + esc(mesTxt) + ' na Garagem</h2>' +
+    p('Já estão à venda no showroom:') + grade +
+    p('Junte créditos na rodada, no treino, no Placa!, no Super Aura e nos duelos.');
+  return { assunto: 'Novo jogo Super Aura + ' + carros.length + ' carros novos na Garagem', html: moldura('Novidades de ' + esc(mesTxt), corpo, { href: LINK, txt: 'Jogar Super Aura' }) };
+}
 function fimTemporada(nome, temporada, top, minha, premio) {
   const lista = '<ol style="margin:0 0 12px;padding-left:22px;color:#14235E">' + top.map((t) => li('<b>' + esc(t.nome) + '</b> · ' + t.pts + ' pts')).join('') + '</ol>';
   const corpo = p('Oi, ' + esc(nome) + '! A <b>' + esc(temporada) + '</b> terminou. O pódio final:') + lista +
@@ -104,4 +128,4 @@ async function enviar(para, msg) {
   try { await t.sendMail({ from: '"Game Aura" <' + REMETENTE + '>', to: para, subject: msg.assunto, html: msg.html }); return true; }
   catch (e) { console.error('email', para, e && e.message); return false; }
 }
-module.exports = { enviar, boasVindas, desafio, contraproposta, dueloAceito, dueloPrazo, dueloResultado, carroVendido, rodadaAberta, lembrete, lancamentos, fimTemporada, moldura };
+module.exports = { enviar, boasVindas, desafio, contraproposta, dueloAceito, dueloPrazo, dueloResultado, carroVendido, rodadaAberta, lembrete, lancamentos, novidades, fimTemporada, moldura };

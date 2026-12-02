@@ -1,4 +1,4 @@
-// E-mails agendados do Game Aura (GitHub Actions). MODO: segunda | domingo | hora | lancamentos | teste
+// E-mails agendados do Game Aura (GitHub Actions). MODO: segunda | domingo | hora | lancamentos | novidades | novidadesTeste | teste
 // segunda: rodada aberta (+ fim de temporada, se acabou); domingo: lembrete para quem não jogou a rodada;
 // hora: duelos a menos de 12 h do prazo; lancamentos: dia 1º, carros novos do mês; teste: todos os modelos para o remetente.
 const admin = require('firebase-admin');
@@ -71,6 +71,18 @@ async function marca(campo, valor) { await db.doc('config/emails').set({ [campo]
       }
     }
     console.log('avisos de prazo de duelo', n); return;
+  }
+  if (MODO === 'novidades' || MODO === 'novidadesTeste') {
+    // anúncio do Super Aura + lançamentos do mês (substitui o e-mail de lançamentos deste mês)
+    const l = G.lancamentos(now);
+    const carros = l.cats.map((c) => ({ id: c, nome: G.CATALOGO[c].nome, tipo: G.CATALOGO[c].tipo, preco: G.CATALOGO[c].preco }));
+    const mesTxt = MESES[Number(l.mes.slice(5, 7)) - 1];
+    if (MODO === 'novidadesTeste') { const m = E.novidades('Tarcísio', carros, mesTxt); m.assunto = '[teste] ' + m.assunto; const ok = await E.enviar('tgbhubs@gmail.com', m); console.log('teste novidades', ok); if (!ok) process.exit(1); return; }
+    if (ctl.novidadesSuper) { console.log('anúncio já enviado em', new Date(ctl.novidadesSuperEm).toISOString()); return; }
+    const js = await jogadores();
+    await marca('novidadesSuper', 'enviando');
+    const n = await lote(js, (j) => E.novidades(pn(j), carros, mesTxt));
+    await marca('novidadesSuper', n); await marca('lancamentos', l.mes); console.log('novidades enviadas', n, 'de', js.length); return;
   }
   if (MODO === 'lancamentos') {
     const l = G.lancamentos(now); if (!l.doMes || ctl.lancamentos === l.mes) { console.log('sem lançamentos novos'); return; }
