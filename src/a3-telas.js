@@ -241,10 +241,11 @@ function telaRanking() {
     temps.forEach(function (k) { h += '<option value="' + k + '"' + (k === tid ? ' selected' : '') + '>' + esc(D.temporadas[k].nome) + '</option>'; });
     h += '</select>';
   }
-  h += '<div class="seg seg6">' + ['rodada', 'temporada', 'areas', 'placa', 'treino', 'duelos'].map(function (m) {
-    return '<button class="' + (S.rankModo === m ? 'on' : '') + '" data-a="rankModo" data-v="' + m + '">' + { rodada: 'Rodada', temporada: 'Temporada', areas: 'Áreas', placa: 'Placa!', treino: 'Treino', duelos: 'Duelos' }[m] + '</button>';
+  h += '<div class="seg seg6 seg7">' + ['rodada', 'temporada', 'areas', 'treino', 'placa', 'super', 'duelos'].map(function (m) {
+    return '<button class="' + (S.rankModo === m ? 'on' : '') + '" data-a="rankModo" data-v="' + m + '">' + { rodada: 'Rodada', temporada: 'Temporada', areas: 'Áreas', placa: 'Placa!', super: 'Super Aura', treino: 'Treino', duelos: 'Duelos' }[m] + '</button>';
   }).join('') + '</div>';
   if (S.rankModo === 'placa') return h + rankingPlaca(tid);
+  if (S.rankModo === 'super') return h + rankingSuper(tid);
   if (S.rankModo === 'duelos') return h + rankingDuelos(tid);
   if (S.rankModo === 'treino') return h + rankingTreino();
   var iniciadas = res.rods.filter(function (r) { return Date.now() >= r.inicio; });
@@ -377,6 +378,22 @@ function rankingPlaca(tid) {
   });
   h += '</div>';
   S._compart = { titulo: 'Placa! · ' + ((D.temporadas[tid] || {}).nome || 'Temporada'), linhas: linhas, area: false };
+  if (linhas.length) h += '<button class="btn gh full" data-a="compartilharRanking">📸 Compartilhar imagem do ranking</button>';
+  return h;
+}
+function rankingSuper(tid) {
+  var rk = calcSuper(tid), uid = S.user.uid, h = '', linhas = [];
+  h += '<p class="small mut">Vitórias no Super Aura nesta temporada, em partidas contra colegas. Desempate: menos partidas jogadas.</p><div class="card" style="padding:6px 16px">';
+  if (!rk.length) h += '<div class="empty">Ninguém jogou Super Aura contra colegas nesta temporada ainda. <button class="lnk" data-a="superIr">Jogar agora</button></div>';
+  rk.forEach(function (x) {
+    var taxa = x.partidas ? Math.round(x.vitorias / x.partidas * 100) : 0, sub = x.partidas + ' partida' + (x.partidas > 1 ? 's' : '') + ' · ' + taxa + '% de vitórias';
+    var j = jogDe(x.uid, x);
+    h += '<div class="rk' + (x.uid === uid ? ' eu' : '') + '"><span class="pos p' + x.pos + '">' + x.pos + '</span>' + avatar(j, x.uid) +
+      '<div class="nm"><b>' + esc(nomeExib(j)) + '</b><span>' + sub + '</span></div><div class="pt">' + x.vitorias + '<small>vitória' + (x.vitorias === 1 ? '' : 's') + '</small></div></div>';
+    linhas.push({ pos: x.pos, uid: x.uid, l: x, pts: x.vitorias, sub: sub });
+  });
+  h += '</div>';
+  S._compart = { titulo: 'Super Aura · ' + ((D.temporadas[tid] || {}).nome || 'Temporada'), linhas: linhas, area: false };
   if (linhas.length) h += '<button class="btn gh full" data-a="compartilharRanking">📸 Compartilhar imagem do ranking</button>';
   return h;
 }
