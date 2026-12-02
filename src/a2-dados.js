@@ -194,20 +194,41 @@ function calcPlaca(tid) {
   return { ranking: arr, badges: badges, partidas: lista };
 }
 
-// ranking do Super Aura na temporada (partidas contra pessoas)
+// ranking e conquistas do Super Aura na temporada (partidas contra pessoas)
+BADGES.superPrimeira = { e: '🃏', t: 'Primeira Carta', d: 'Venceu a primeira partida de Super Aura na temporada', como: 'Vença uma partida de Super Aura contra colegas.' };
+BADGES.superSequencia = { e: '🔥', t: 'Mão Quente', d: 'Venceu 3 partidas de Super Aura seguidas', como: 'Vença 3 partidas de Super Aura seguidas.' };
+BADGES.superTrunfo = { e: '⭐', t: 'Super Trunfo', d: 'Venceu uma rodada com a carta Super Aura', como: 'Jogue a carta ★ Super Aura e vença a rodada (sem carta A na mesa).' };
+BADGES.superCacador = { e: '🎯', t: 'Caça ao Super', d: 'Derrubou o Super Aura com uma carta A', como: 'Vença uma rodada com uma carta A contra o ★ Super Aura.' };
+BADGES.superBolada = { e: '💰', t: 'Bolada', d: 'Levou 8 cartas ou mais numa rodada só', como: 'Leve 8 cartas ou mais numa única rodada (vale o monte dos empates).' };
+BADGES.superVirada = { e: '🔄', t: 'Volta por Cima', d: 'Venceu depois de ficar com 3 cartas ou menos', como: 'Chegue a 3 cartas ou menos e ainda vença a partida.' };
+BADGES.superLimpa = { e: '🧹', t: 'Mesa Limpa', d: 'Venceu ficando com todas as cartas', como: 'Vença ficando com as 28 cartas, antes de acabar o tempo.' };
+var ORDEM_SUPER = ['superPrimeira', 'superSequencia', 'superTrunfo', 'superCacador', 'superBolada', 'superVirada', 'superLimpa'];
 function calcSuper(tid) {
-  var por = {};
-  Object.keys(D.partidas).forEach(function (k) {
-    var p = D.partidas[k]; if (p.tipo !== 'super' || p.temporadaId !== tid) return;
+  var por = {}, badges = {}, seq = {};
+  function add(uid, tipo, p) { (badges[uid] = badges[uid] || []).push({ tipo: tipo, rid: 'super|' + p.mesaId, n: null, tid: tid }); }
+  Object.keys(D.partidas).map(function (k) { return D.partidas[k]; }).filter(function (p) { return p.tipo === 'super' && p.temporadaId === tid; })
+    .sort(function (a, b) { return a.fimEm - b.fimEm; }).forEach(function (p) {
     (p.jogadores || []).forEach(function (j) {
       if (j.bot) return;
       var x = por[j.uid] = por[j.uid] || { uid: j.uid, ap: j.ap, nm: j.nm, a: j.a, partidas: 0, vitorias: 0 };
-      x.partidas++; if (p.vencedor === j.uid) x.vitorias++;
+      var st = (p.stats || {})[j.uid] || {};
+      x.partidas++;
+      if (st.sup) add(j.uid, 'superTrunfo', p);
+      if (st.caca) add(j.uid, 'superCacador', p);
+      if (st.bolada >= 8) add(j.uid, 'superBolada', p);
+      if (p.vencedor === j.uid) {
+        x.vitorias++;
+        if (x.vitorias === 1) add(j.uid, 'superPrimeira', p);
+        seq[j.uid] = (seq[j.uid] || 0) + 1; if (seq[j.uid] === 3) add(j.uid, 'superSequencia', p);
+        if (st.min != null && st.min <= 3) add(j.uid, 'superVirada', p);
+        if (p.limpa) add(j.uid, 'superLimpa', p);
+      } else seq[j.uid] = 0;
     });
   });
   var arr = Object.keys(por).map(function (k) { return por[k]; });
   arr.sort(function (a, b) { return b.vitorias - a.vitorias || a.partidas - b.partidas || (a.ap || '').localeCompare(b.ap || ''); });
   arr.forEach(function (x, i) { var p = arr[i - 1]; x.pos = p && p.vitorias === x.vitorias && p.partidas === x.partidas ? p.pos : i + 1; });
+  arr.badges = badges;
   return arr;
 }
 
@@ -298,7 +319,7 @@ function badgeChave(b) { return b.tipo + '|' + b.rid; }
 function meusBadges() {
   var tid = tempAtivaId(); if (!tid || !S.user) return [];
   var res = calcTemporada(tid);
-  var l = (res.badges[S.user.uid] || []).concat(calcPlaca(tid).badges[S.user.uid] || []).concat(calcDuelos(tid).badges[S.user.uid] || []);
+  var l = (res.badges[S.user.uid] || []).concat(calcPlaca(tid).badges[S.user.uid] || []).concat(calcDuelos(tid).badges[S.user.uid] || []).concat(calcSuper(tid).badges[S.user.uid] || []);
   l.sort(function (a, b) { return (b.n || 99) - (a.n || 99) || ORDEM_BADGES.indexOf(a.tipo) - ORDEM_BADGES.indexOf(b.tipo); });
   return l;
 }

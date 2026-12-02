@@ -133,6 +133,7 @@
     E.monte = b.slice(porPessoa * n);                     // sobra vai para o monte e fica com quem vencer a 1ª rodada
     E.vez = 0; E.rodada = 0; E.vitR = {}; E.uids.forEach(function (u) { E.vitR[u] = 0; });
     E.votosEncerrar = []; E.vencedor = ''; E.rev = null; E.morteSubita = false;
+    E.st = {}; E.uids.forEach(function (u) { E.st[u] = { sup: 0, caca: 0, bolada: 0, min: E.pilhas[u].length }; });
     log(E, 'Partida começou: ' + porPessoa + ' cartas para cada um. ' + apelido(E, E.uids[0]) + ' escolhe primeiro.');
     return E;
   };
@@ -161,6 +162,10 @@
       var w = venc[0], ganhas = mesa.concat(E.monte), nm = E.monte.length;
       E.pilhas[w] = E.pilhas[w].concat(ganhas); E.monte = [];
       E.vitR[w] = (E.vitR[w] || 0) + 1;
+      var sw = E.st[w] = E.st[w] || { sup: 0, caca: 0, bolada: 0, min: 99 };
+      if (regra === 'super') sw.sup++;
+      if (regra === 'superA' && S.CARTAS[cartas[w]].letra === 'A') sw.caca++;
+      sw.bolada = Math.max(sw.bolada, ganhas.length);
       E.vez = seatDe(E, w);
       txt += regra === 'super' ? apelido(E, w) + ' jogou o SUPER AURA e levou ' + ganhas.length + ' cartas!' :
         (regra === 'superA' ? 'O Super Aura caiu para uma carta A! ' : '') + apelido(E, w) + ' levou ' + ganhas.length + ' cartas' + (nm ? ' (com o monte do empate)' : '') + '.';
@@ -170,6 +175,7 @@
       // quem escolheu escolhe de novo; se ficou sem cartas, passa para o próximo que ainda tem
       if (!(E.pilhas[uid] || []).length) proximaVez(E);
     }
+    act.forEach(function (u) { var su = E.st[u] = E.st[u] || { sup: 0, caca: 0, bolada: 0, min: 99 }; su.min = Math.min(su.min, E.pilhas[u].length); });
     E.rev = { s: E.rodada, atr: k, por: uid, auto: !!auto, cartas: cartas, ordem: act, venc: venc.length === 1 ? venc[0] : '', empate: venc.length > 1 ? venc : [], regra: regra };
     log(E, txt, { rodada: E.rodada });
     E.ultimaJogadaEm = now; E.atualizadaEm = now;
@@ -187,7 +193,7 @@
   }
   function checarFim(E, now) {
     var act = ativos(E);
-    if (act.length === 1) return terminar(E, act[0], now, apelido(E, act[0]) + ' ficou com todas as cartas e venceu!');
+    if (act.length === 1) { E.limpa = true; return terminar(E, act[0], now, apelido(E, act[0]) + ' ficou com todas as cartas e venceu!'); }
     if (!act.length) {
       var top = E.uids.slice().sort(function (a, b) { return (E.vitR[b] || 0) - (E.vitR[a] || 0); })[0];
       return terminar(E, top, now, 'As últimas cartas empataram. ' + apelido(E, top) + ' venceu mais rodadas e leva a partida!');
@@ -264,8 +270,8 @@
   };
   S.resultado = function (E, mesaId) {
     var st = {};
-    E.uids.forEach(function (u) { st[u] = { rodadas: E.vitR[u] || 0, cartas: (E.pilhas[u] || []).length }; });
-    return { tipo: 'super', mesaId: mesaId, temporadaId: E.temporadaId || '', fimEm: E.fimEm, iniciadaEm: E.iniciadaEm, vencedor: E.vencedor,
+    E.uids.forEach(function (u) { var x = (E.st || {})[u] || {}; st[u] = { rodadas: E.vitR[u] || 0, cartas: (E.pilhas[u] || []).length, sup: x.sup || 0, caca: x.caca || 0, bolada: x.bolada || 0, min: x.min == null ? 99 : x.min }; });
+    return { tipo: 'super', mesaId: mesaId, temporadaId: E.temporadaId || '', fimEm: E.fimEm, iniciadaEm: E.iniciadaEm, vencedor: E.vencedor, limpa: !!E.limpa,
       uids: E.uids.slice(), jogadores: clone(E.jogadores), stats: st, temRobo: !!E.temRobo };
   };
 
