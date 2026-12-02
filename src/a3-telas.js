@@ -380,6 +380,25 @@ function rankingPlaca(tid) {
   if (linhas.length) h += '<button class="btn gh full" data-a="compartilharRanking">📸 Compartilhar imagem do ranking</button>';
   return h;
 }
+// histórico: conquistas que a pessoa ganhou em temporadas já encerradas
+function conquistasAnteriores(uid) {
+  var atual = tempAtivaId();
+  var ts = Object.keys(D.temporadas).filter(function (t) { return t !== atual && D.temporadas[t].status === 'encerrada'; })
+    .sort(function (a, b) { return (D.temporadas[b].inicio || 0) - (D.temporadas[a].inicio || 0); });
+  if (!ts.length) return '';
+  var h = '<div class="sec">Histórico de conquistas</div><div class="card">', carregando = false, algum = false;
+  ts.forEach(function (tid) {
+    var o = D.outrasTemp['_' + tid];
+    if (!o) { carregarOutraTemp(tid); carregando = true; return; }
+    var l = (calcTemporada(tid, o.rodadas, o.placares).badges[uid] || []).concat(calcPlaca(tid).badges[uid] || []).concat(calcDuelos(tid).badges[uid] || []);
+    var cont = {}; l.forEach(function (b) { cont[b.tipo] = (cont[b.tipo] || 0) + 1; });
+    var tipos = ORDEM_BADGES.concat(ORDEM_PLACA, ORDEM_DUELO).filter(function (t) { return cont[t]; });
+    h += '<div style="margin-bottom:10px"><b class="small">' + esc(D.temporadas[tid].nome) + '</b> <span class="tiny mut">· ' + l.length + ' conquista' + (l.length === 1 ? '' : 's') + '</span><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">' +
+      (tipos.length ? tipos.map(function (t) { algum = true; return '<button class="tag" style="border:0;cursor:pointer" data-a="infoBadge" data-v="' + t + '">' + BADGES[t].e + ' ' + BADGES[t].t + (cont[t] > 1 ? ' ×' + cont[t] : '') + '</button>'; }).join('') : '<span class="tiny mut">Nenhuma conquista nesta temporada.</span>') + '</div></div>';
+  });
+  if (carregando) h += '<div class="tiny mut">Carregando temporadas anteriores…</div>';
+  return h + '</div>';
+}
 function carregarOutraTemp(tid) {
   if (D.outrasTemp['_c' + tid]) return;
   D.outrasTemp['_c' + tid] = true;
@@ -405,9 +424,10 @@ function telaPerfil() {
   else h += '<p class="small" style="font-style:italic">Nenhuma curiosidade cadastrada.</p>';
   h += '<button class="btn gh sm" data-a="editarCuriosidades">' + (cur.length ? 'Editar curiosidades' : 'Adicionar curiosidades') + '</button></div>';
   // conquistas
-  var mb = meusBadges(), cont = {};
+  var mb = meusBadges(), cont = {}, ta = D.temporadas[tempAtivaId()];
   mb.forEach(function (b) { cont[b.tipo] = (cont[b.tipo] || 0) + 1; });
-  h += '<div class="sec">Conquistas da temporada</div><div class="bgrid">';
+  h += conquistasAnteriores(uid);
+  h += '<div class="sec">Conquistas da ' + esc(ta ? ta.nome : 'temporada') + '</div><p class="tiny mut" style="margin:-4px 0 8px">As conquistas recomeçam a cada temporada. As das temporadas anteriores ficam guardadas no histórico acima.</p><div class="bgrid">';
   ORDEM_BADGES.forEach(function (t) {
     var d = BADGES[t];
     h += '<button class="bcell' + (cont[t] ? '' : ' off') + '" data-a="infoBadge" data-v="' + t + '"><div class="e">' + d.e + '</div><b>' + d.t + '</b><span>' + (cont[t] ? (cont[t] > 1 ? cont[t] + '×' : 'conquistado') : 'a conquistar') + '</span>' + (cont[t] || !d.como ? '' : '<i class="como">' + esc(d.como) + '</i>') + '</button>';
