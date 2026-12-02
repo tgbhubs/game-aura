@@ -466,8 +466,9 @@
   };
   // recordes de tempo zerados na largada da Temporada 2 (30/11 00:00 de Brasília): antes disso nada muda;
   // depois, recordes de treino anteriores deixam de contar (créditos, carros e multas continuam)
-  G.CORTE_TEMPOS = Date.UTC(2026, 10, 30, 3);
-  G.vale = function (r, now) { return !!r && ((now || Date.now()) < G.CORTE_TEMPOS || (r.em || 0) >= G.CORTE_TEMPOS); };
+  // o corte de tempos de 30/11 foi desfeito em 02/12: o ranking do treino é histórico, independente de temporada
+  G.CORTE_TEMPOS = 0;
+  G.vale = function (r) { return !!r; };
   // melhores tempos por carro de um documento de treino (usa porCarro e, para dados antigos, melhor e semanas)
   G.porCarroDe = function (doc, now) {
     var m = {}, add = function (r) { if (r && G.vale(r, now) && r.cat && G.CATALOGO[r.cat] && (!m[r.cat] || r.t > m[r.cat].t)) m[r.cat] = r.duelo ? { t: r.t, em: r.em, duelo: true } : { t: r.t, em: r.em }; };
