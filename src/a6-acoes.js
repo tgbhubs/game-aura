@@ -146,7 +146,7 @@ function processarFoto(input) {
 /* ================== CADASTRO ================== */
 function lerCadastro() {
   var area = $('#fArea').value, nova = ($('#fAreaNova') || {}).value || '';
-  return { nome: $('#fNome').value.trim(), apelido: $('#fApelido').value.trim(), area: area, areaNova: nova.trim(), codigo: $('#fCodigo').value.trim().toUpperCase() };
+  return { nome: $('#fNome').value.trim(), apelido: $('#fApelido').value.trim(), area: area, areaNova: nova.trim(), codigo: $('#fCodigo').value.trim().toUpperCase(), aceite: !!($('#fAceite') && $('#fAceite').checked) };
 }
 function validarCadastro(c) {
   if (c.nome.split(/\s+/).length < 2) return 'Informe nome e sobrenome.';
@@ -154,6 +154,7 @@ function validarCadastro(c) {
   if (!c.area) return 'Selecione sua área.';
   if (c.area === '__nova' && c.areaNova.length < 2) return 'Digite o nome da sua área.';
   if (!S.fotoCad && !(S.user && S.user.foto)) return 'Coloque uma foto: o jogo é para o time se conhecer.';
+  if (!c.aceite) return 'Para participar, leia e aceite o Termo de Adesão e a Política de Privacidade.';
   return '';
 }
 function salvarCadastro(c) {
@@ -176,7 +177,11 @@ function salvarCadastro(c) {
       aviso = 'Código não reconhecido. Seu cadastro ficou aguardando aprovação.';
       return B.set('jogadores/' + uid, Object.assign({}, base, { papel: 'jogador', status: 'pendente' }));
     });
-  }).then(function () { if (aviso) S.authErro = aviso; });
+  }).then(function () {
+    if (aviso) S.authErro = aviso;
+    // registra o aceite feito no cadastro (se falhar, o aviso de aceite aparece ao entrar)
+    return B.chamar('aceitarTermos', { versao: Privacidade.VERSAO, origem: 'cadastro' }).catch(function () { });
+  });
 }
 
 /* ================== AÇÕES ================== */
@@ -364,6 +369,7 @@ var A = {
 };
 Object.keys(A_PLACA).forEach(function (k) { A[k] = A_PLACA[k]; });
 Object.keys(A_SUPER).forEach(function (k) { A[k] = A_SUPER[k]; });
+Object.keys(A_PRIV).forEach(function (k) { A[k] = A_PRIV[k]; });
 Object.keys(A_GAR).forEach(function (k) { A[k] = A_GAR[k]; });
 Object.keys(A_DUELO).forEach(function (k) { A[k] = A_DUELO[k]; });
 // foto obrigatória para jogar: o objetivo é interação, todo mundo precisa ser reconhecível no ranking e nas mesas
@@ -386,6 +392,7 @@ document.addEventListener('change', function (e) {
   if (c === 'areaNova') { var b = $('#boxAreaNova'); if (b) b.style.display = e.target.value === '__nova' ? 'block' : 'none'; }
   if (c === 'foto') processarFoto(e.target);
   if (c === 'importarPlanilha') importarPlanilha(e.target);
+  if (c === 'aceiteMarcar') { S.aceiteMarcado = e.target.checked; var bA = document.querySelector('[data-a="aceitarTermos"]'); if (bA) bA.disabled = !e.target.checked; }
   if (c === 'rankTemp') { S.rankTemp = e.target.value; S.rankRodada = ''; e.target.blur(); R(); }
 });
 document.addEventListener('input', function (e) {

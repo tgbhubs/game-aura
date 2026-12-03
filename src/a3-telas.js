@@ -32,6 +32,7 @@ function tela() {
   if (!S.user) return telaAuth();
   if (!S.meOk) return carregando('Carregando seu cadastro…');
   if (!S.me) return telaCompletar();
+  if (precisaAceite()) return telaAceite();
   if (S.me.status === 'pendente') return telaPendente();
   // e-mail de boas-vindas: uma vez, para quem entrou a partir do lançamento dos e-mails
   if (S.me.status === 'ativo' && !S.me.boasVindasEm && !S._bv && !(typeof DEMO !== 'undefined' && DEMO) && (S.me.criadoEm || 0) >= Date.UTC(2026, 10, 26, 3)) { S._bv = 1; B.chamar('bemVindo', {}).catch(function () { }); }
@@ -102,7 +103,7 @@ function formCadastro(comConta) {
     '<div id="boxAreaNova" style="display:none"><label class="f">Nome da sua área</label><input class="inp" id="fAreaNova" maxlength="40"><div class="tiny mut" style="margin-top:4px">Fica em aprovação pela administração.</div></div>' +
     '<label class="f">Sua foto</label><div class="ffoto"><div id="fFotoPrev" class="ffprev">' + ((S.fotoCad || u.foto) ? '<img src="' + esc(S.fotoCad || u.foto) + '" alt="">' : '📷') + '</div><div style="min-width:0"><div class="tiny mut" id="fFotoTxt">' + (S.fotoCad ? 'Foto escolhida. Pode trocar se quiser.' : u.foto ? 'Usando a foto da sua conta Google. Pode trocar se quiser.' : 'Obrigatória: o jogo é para o time se conhecer.') + '</div><label class="btn gh sm" style="margin:6px 0 0">' + ((S.fotoCad || u.foto) ? 'Trocar foto' : 'Escolher foto') + '<input type="file" accept="image/*" data-c="foto" style="display:none"></label></div></div>' +
     '<label class="f">Código de acesso (se recebeu um)</label><input class="inp" id="fCodigo" autocapitalize="characters" autocomplete="off">' +
-    '<div class="tiny mut" style="margin-top:4px">Com o código, você entra na hora. Sem ele, seu cadastro fica aguardando aprovação.</div>';
+    '<div class="tiny mut" style="margin-top:4px">Com o código, você entra na hora. Sem ele, seu cadastro fica aguardando aprovação.</div>' + aceiteCadastro();
   return h;
 }
 function telaCompletar() {
@@ -486,6 +487,7 @@ function telaPerfil() {
   }
   var emOn = S.me.emails !== false;
   h += '<div class="sec">Avisos por e-mail</div><div class="card"><div class="row between" style="gap:12px"><div><b>' + (emOn ? 'Ligados' : 'Desligados') + '</b><div class="tiny mut">Rodada aberta, lembrete de domingo, duelos, venda no Mercado, lançamentos e fim de temporada' + (S.me.email ? ', em ' + esc(S.me.email) : '') + '.</div></div><button class="btn ' + (emOn ? 'gh' : 'lar') + ' sm" data-a="emailsToggle">' + (emOn ? 'Desligar' : 'Ligar') + '</button></div></div>';
+  h += secaoPrivacidade();
   h += '<button class="btn out full" style="margin-top:18px" data-a="sair">Sair</button>';
   return h;
 }

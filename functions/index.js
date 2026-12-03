@@ -218,6 +218,64 @@ exports.placa = onCall((req) => {
   });
 });
 
+/* ================== PRIVACIDADE: aceite dos termos e exclusão da conta ================== */
+const PV = require('./privacidade');
+exports.aceitarTermos = onCall(async (req) => {
+  const uid = uidDe(req), d = req.data || {};
+  if (d.versao !== PV.VERSAO) throw new HttpsError('failed-precondition', 'Os termos foram atualizados. Recarregue a página e leia a versão nova.');
+  const ref = db.doc('jogadores/' + uid), j = dados(await ref.get());
+  if (!j) throw new HttpsError('failed-precondition', 'Complete seu cadastro primeiro.');
+  const now = Date.now(), ua = String((req.rawRequest && req.rawRequest.headers && req.rawRequest.headers['user-agent']) || '').slice(0, 180);
+  const log = db.collection('aceites').doc();
+  await db.runTransaction(async (tx) => {
+    tx.update(ref, { aceite: { versao: PV.VERSAO, em: now, id: log.id } });
+    tx.set(log, { uid, versao: PV.VERSAO, em: now, origem: d.origem === 'cadastro' ? 'cadastro' : 'popup', aparelho: ua });
+  });
+  return { ok: true, id: log.id, em: now };
+});
+exports.excluirConta = onCall({ timeoutSeconds: 300 }, async (req) => {
+  const uid = uidDe(req), d = req.data || {};
+  if (d.confirmar !== 'EXCLUIR') throw new HttpsError('invalid-argument', 'Digite EXCLUIR para confirmar.');
+  const [jSnap, cfgSnap] = await Promise.all([db.doc('jogadores/' + uid).get(), db.doc('config/geral').get()]);
+  const j = dados(jSnap) || {}, cfg = dados(cfgSnap) || {};
+  if (cfg.masterUid === uid || j.papel === 'master') throw new HttpsError('failed-precondition', 'A conta master não pode ser excluída por aqui.');
+  // pendências que envolvem outras pessoas precisam terminar antes
+  const [duelos, mesas] = await Promise.all([db.collection('duelos').where('uids', 'array-contains', uid).get(), db.collection('mesas').where('uids', 'array-contains', uid).get()]);
+  if (duelos.docs.some((x) => ['pendente', 'andamento'].indexOf(x.data().status) >= 0)) throw new HttpsError('failed-precondition', 'Você tem um duelo em aberto. Termine, recuse ou cancele o duelo antes de excluir a conta.');
+  if (mesas.docs.some((x) => ['aguardando', 'jogando'].indexOf(x.data().status) >= 0)) throw new HttpsError('failed-precondition', 'Você está numa mesa do Placa! ou do Super Aura. Saia da mesa ou termine a partida antes de excluir a conta.');
+  const now = Date.now(), hash = crypto.createHash('sha256').update(uid).digest('hex'), anon = 'removido-' + hash.slice(0, 10);
+  const protocolo = PV.protocolo(now, () => crypto.randomInt(0, 1e9) / 1e9);
+  const aceites = await db.collection('aceites').where('uid', '==', uid).get();
+  // 1) registro mínimo de comprovação (sem nome, e-mail ou foto)
+  await db.doc('exclusoes/' + protocolo).set({ protocolo, ref: hash.slice(0, 16), excluidoEm: now, contaCriadaEm: j.criadoEm || null,
+    aceites: aceites.docs.map((x) => ({ versao: x.data().versao, em: x.data().em })).sort((a, b) => a.em - b.em), versaoTermos: PV.VERSAO });
+  // 2) e-mail com o protocolo, antes de apagar o endereço
+  const quando = new Date(now - 3 * 3600000).toISOString().replace('T', ' ').slice(0, 16).split(' ');
+  const qtxt = quando[0].split('-').reverse().join('/') + ' às ' + quando[1];
+  await Email.enviar(j.email || (req.auth.token && req.auth.token.email) || '', Email.contaExcluida(String(j.nome || '').split(' ')[0] || 'jogador', protocolo, qtxt));
+  // 3) apaga os documentos da pessoa e anonimiza os registros compartilhados
+  let apagados = 0, anonimizados = 0, lote = db.batch(), n = 0;
+  async function flush(force) { if (n >= 400 || (force && n)) { await lote.commit(); lote = db.batch(); n = 0; } }
+  for (const col of PV.APAGAR_POR_ID.concat(PV.ANONIMIZAR)) {
+    const snap = await db.collection(col).get();
+    for (const doc of snap.docs) {
+      if (PV.APAGAR_POR_ID.indexOf(col) >= 0 && PV.docDaPessoa(col, doc.id, uid)) { lote.delete(doc.ref); apagados++; n++; await flush(); continue; }
+      const novo = PV.anonimizar(doc.data(), uid, anon);
+      if (novo) { lote.set(doc.ref, novo); anonimizados++; n++; await flush(); }
+    }
+  }
+  for (const doc of (await db.collection('perguntas').get()).docs) {
+    const novo = PV.anonimizarPergunta(doc.data(), uid, anon, [j.nome, j.apelido]);
+    if (novo) { lote.set(doc.ref, novo); anonimizados++; n++; await flush(); }
+  }
+  aceites.docs.forEach((x) => { lote.delete(x.ref); n++; });
+  await flush(true);
+  // 4) remove o login (quem entrar de novo começa do zero)
+  try { await admin.auth().deleteUser(uid); } catch (e) { console.error('deleteUser', e && e.message); }
+  console.log('conta excluída', protocolo, 'apagados', apagados, 'anonimizados', anonimizados);
+  return { protocolo, em: now };
+});
+
 /* ================== SUPER AURA ==================
    Cartas no estilo Super Trunfo. Usa as mesmas coleções do Placa! (mesas, montes, maos, placaPartidas) com tipo "super".
    A pilha de cada pessoa fica no servidor; cada um só lê a carta do topo da própria pilha. */

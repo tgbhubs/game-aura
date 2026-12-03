@@ -211,6 +211,21 @@ table.t td.n,table.t th.n{text-align:right}
 .empty{text-align:center;color:var(--mut);padding:22px 8px;font-size:14px}
 /* ===== Placa! ===== */
 #ov.pl{overflow:hidden}
+/* ===== Privacidade ===== */
+.priv-resumo{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px}
+.priv-resumo ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
+.priv-doc{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:14px}
+.priv-doc summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.priv-doc h4,.priv-texto h4{margin:14px 0 4px;font-size:15px}
+.priv-doc p,.priv-doc li,.priv-texto p,.priv-texto li{line-height:1.5}
+.priv-texto{max-height:60vh;overflow:auto;font-size:14px;padding-right:4px}
+.priv-ok{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.45;cursor:pointer}
+.priv-ok input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#EC7000}
+.priv-ok .lnk{padding:0;font-size:inherit}
+.btn.priv-del{background:#C0392B;color:#fff}
+.priv-alerta{background:#FDECEA;color:#8E1B10;border-radius:12px;padding:12px 14px;margin:8px 0 12px;font-size:14px;line-height:1.45}
+.priv-prot{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:14px;margin:10px 0}
+.priv-prot b{font-size:22px;letter-spacing:1px;user-select:all;color:var(--navy)}
 /* ===== Super Aura ===== */
 #ov.sa .pmesa{gap:8px}
 .sa-pill{background:linear-gradient(135deg,#F5C542,#B8860B);color:#14235E}
@@ -1119,6 +1134,62 @@ span.pc{display:flex}
 
 </script>
 <script>
+/* ===== PRIVACIDADE (idêntico a functions/privacidade.js) ===== */
+/* Privacidade — termos, aceite e exclusão de conta (compartilhado: Cloud Functions + navegador do demo). */
+(function (root) {
+  var PV = {};
+  PV.VERSAO = '1.0';                 // versão do Termo de Adesão e da Política de Privacidade
+  PV.DATA = '03/12/2026';
+  PV.REMOVIDO = 'Jogador removido';
+  // coleções cujo documento é da pessoa (id = uid, ou id contém o uid): apagadas inteiras
+  PV.APAGAR_POR_ID = ['jogadores', 'garagens', 'carteira', 'treinos', 'quiz', 'corrida', 'maos', 'sugestoes'];
+  // coleções com registros compartilhados com outras pessoas: o uid vira um código anônimo e o nome some
+  PV.ANONIMIZAR = ['placar', 'mesas', 'montes', 'placaPartidas', 'duelos', 'transacoes', 'estoque', 'anuncios', 'areas'];
+  var NOMES = ['ap', 'nm', 'apelido', 'nome'];
+
+  // troca o uid pelo código anônimo em valores e chaves; apaga nome, foto e e-mail onde a pessoa aparece
+  PV.anonimizar = function (obj, uid, anon) {
+    var mudou = false;
+    function limpar(o) { if (o && typeof o === 'object' && !Array.isArray(o)) { NOMES.forEach(function (n) { if (n in o) o[n] = PV.REMOVIDO; }); if ('foto' in o) o.foto = ''; if ('email' in o) o.email = ''; if ('a' in o) o.a = ''; } return o; }
+    function walk(v) {
+      if (typeof v === 'string') { if (v === uid) { mudou = true; return anon; } return v; }
+      if (Array.isArray(v)) return v.map(walk);
+      if (v && typeof v === 'object') {
+        var o = {};
+        Object.keys(v).forEach(function (k) { var k2 = k === uid ? anon : k; if (k2 !== k) { mudou = true; o[k2] = limpar(walk(v[k])); } else o[k2] = walk(v[k]); });
+        if (o.uid === anon) limpar(o);
+        Object.keys(o).forEach(function (k) {
+          if (o[k] === anon) ['Ap', 'Nome'].forEach(function (suf) { if ((k + suf) in o) o[k + suf] = PV.REMOVIDO; });
+          // mapas de apelidos por papel (ex.: duelo.ap = {de, para})
+          if (o[k] === anon && o.ap && typeof o.ap === 'object' && k in o.ap) o.ap[k] = PV.REMOVIDO;
+        });
+        return o;
+      }
+      return v;
+    }
+    var r = walk(obj);
+    return mudou ? r : null;
+  };
+  // perguntas "Quem é quem": o nome da pessoa nas alternativas vira "Jogador removido"; a pergunta sobre ela é desativada
+  PV.anonimizarPergunta = function (q, uid, anon, nomes) {
+    var mudou = false, o = JSON.parse(JSON.stringify(q));
+    if (o.sobreUid === uid) { o.sobreUid = anon; o.curiosidade = ''; o.ativa = false; mudou = true; }
+    var ns = (nomes || []).filter(function (n) { return n && n.length >= 2; }).map(function (n) { return n.trim().toLowerCase(); });
+    if (Array.isArray(o.alts)) o.alts = o.alts.map(function (a) { if (typeof a === 'string' && ns.indexOf(a.trim().toLowerCase()) >= 0) { mudou = true; return PV.REMOVIDO; } return a; });
+    return mudou ? o : null;
+  };
+  PV.docDaPessoa = function (col, id, uid) { return id === uid || id.indexOf(uid) >= 0; };
+  // protocolo de exclusão: EXC-AAAAMMDD-XXXXXX (sem letras ambíguas)
+  PV.protocolo = function (now, rnd) {
+    var d = new Date(now - 3 * 3600000).toISOString().slice(0, 10).replace(/-/g, ''), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 6; i++) s += A.charAt(Math.floor(rnd() * A.length));
+    return 'EXC-' + d + '-' + s;
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = PV; else root.Privacidade = PV;
+})(this);
+
+</script>
+<script>
 /* ===== SUPER AURA (idêntico a functions/superaura.js) ===== */
 /* Super Aura — motor de regras (compartilhado: Cloud Functions + navegador).
    Jogo de cartas no estilo Super Trunfo com os carros do Game Aura. Baralho fixo, igual para todos.
@@ -1949,7 +2020,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-12-02f';
+var BUILD = '2026-12-03a';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -2209,6 +2280,38 @@ function criarDemo() {
     }
     if (nome === 'placa') return demoPlaca(uid, jog, d, now);
     if (nome === 'superAura') return demoSuper(uid, jog, d, now);
+    if (nome === 'aceitarTermos') {
+      if (d.versao !== Privacidade.VERSAO) Logica.erro('Os termos foram atualizados. Recarregue a página.');
+      if (!jog) Logica.erro('Complete seu cadastro primeiro.');
+      var aid = 'A' + now.toString(36) + Math.floor(Math.random() * 1e4);
+      gravar('aceites/' + aid, { uid: uid, versao: d.versao, em: now, origem: d.origem || 'popup', aparelho: navigator.userAgent.slice(0, 180) });
+      gravar('jogadores/' + uid, { aceite: { versao: d.versao, em: now, id: aid } }, true);
+      return { ok: true, id: aid, em: now };
+    }
+    if (nome === 'excluirConta') {
+      if (d.confirmar !== 'EXCLUIR') Logica.erro('Digite EXCLUIR para confirmar.');
+      if (!jog || jog.papel === 'master') Logica.erro('A conta master não pode ser excluída por aqui.');
+      var abertos = Object.keys(col('duelos')).some(function (k) { var x = col('duelos')[k]; return (x.uids || []).indexOf(uid) >= 0 && ['pendente', 'andamento'].indexOf(x.status) >= 0; });
+      if (abertos) Logica.erro('Você tem um duelo em aberto. Termine, recuse ou cancele o duelo antes de excluir a conta.');
+      var naMesa = Object.keys(col('mesas')).some(function (k) { var x = col('mesas')[k]; return (x.uids || []).indexOf(uid) >= 0 && ['aguardando', 'jogando'].indexOf(x.status) >= 0; });
+      if (naMesa) Logica.erro('Você está numa mesa do Placa! ou do Super Aura. Saia da mesa ou termine a partida antes de excluir a conta.');
+      var PV = Privacidade, anon = 'removido-' + Logica.hash(uid).toString(36), prot = PV.protocolo(now, Math.random);
+      var acs = Object.keys(col('aceites')).filter(function (k) { return col('aceites')[k].uid === uid; });
+      gravar('exclusoes/' + prot, { protocolo: prot, ref: anon, excluidoEm: now, contaCriadaEm: jog.criadoEm || null, aceites: acs.map(function (k) { return { versao: col('aceites')[k].versao, em: col('aceites')[k].em }; }), versaoTermos: PV.VERSAO });
+      acs.forEach(function (k) { delete col('aceites')[k]; });
+      PV.APAGAR_POR_ID.concat(PV.ANONIMIZAR).forEach(function (cn) {
+        var c = col(cn);
+        Object.keys(c).forEach(function (id) {
+          if (PV.APAGAR_POR_ID.indexOf(cn) >= 0 && PV.docDaPessoa(cn, id, uid)) { delete c[id]; return; }
+          var novo = PV.anonimizar(c[id], uid, anon); if (novo) c[id] = novo;
+        });
+        notificar(cn);
+      });
+      Object.keys(col('perguntas')).forEach(function (id) { var nq = PV.anonimizarPergunta(col('perguntas')[id], uid, anon, [jog.nome, jog.apelido]); if (nq) col('perguntas')[id] = nq; });
+      notificar('perguntas');
+      salvar();
+      return { protocolo: prot, em: now };
+    }
     if (nome === 'garagem') return demoGaragem(uid, jog, d, now);
     if (nome === 'duelo') return demoDuelo(uid, jog, d, now);
     if (nome === 'treino') {
@@ -2955,6 +3058,7 @@ function tela() {
   if (!S.user) return telaAuth();
   if (!S.meOk) return carregando('Carregando seu cadastro…');
   if (!S.me) return telaCompletar();
+  if (precisaAceite()) return telaAceite();
   if (S.me.status === 'pendente') return telaPendente();
   // e-mail de boas-vindas: uma vez, para quem entrou a partir do lançamento dos e-mails
   if (S.me.status === 'ativo' && !S.me.boasVindasEm && !S._bv && !(typeof DEMO !== 'undefined' && DEMO) && (S.me.criadoEm || 0) >= Date.UTC(2026, 10, 26, 3)) { S._bv = 1; B.chamar('bemVindo', {}).catch(function () { }); }
@@ -3025,7 +3129,7 @@ function formCadastro(comConta) {
     '<div id="boxAreaNova" style="display:none"><label class="f">Nome da sua área</label><input class="inp" id="fAreaNova" maxlength="40"><div class="tiny mut" style="margin-top:4px">Fica em aprovação pela administração.</div></div>' +
     '<label class="f">Sua foto</label><div class="ffoto"><div id="fFotoPrev" class="ffprev">' + ((S.fotoCad || u.foto) ? '<img src="' + esc(S.fotoCad || u.foto) + '" alt="">' : '📷') + '</div><div style="min-width:0"><div class="tiny mut" id="fFotoTxt">' + (S.fotoCad ? 'Foto escolhida. Pode trocar se quiser.' : u.foto ? 'Usando a foto da sua conta Google. Pode trocar se quiser.' : 'Obrigatória: o jogo é para o time se conhecer.') + '</div><label class="btn gh sm" style="margin:6px 0 0">' + ((S.fotoCad || u.foto) ? 'Trocar foto' : 'Escolher foto') + '<input type="file" accept="image/*" data-c="foto" style="display:none"></label></div></div>' +
     '<label class="f">Código de acesso (se recebeu um)</label><input class="inp" id="fCodigo" autocapitalize="characters" autocomplete="off">' +
-    '<div class="tiny mut" style="margin-top:4px">Com o código, você entra na hora. Sem ele, seu cadastro fica aguardando aprovação.</div>';
+    '<div class="tiny mut" style="margin-top:4px">Com o código, você entra na hora. Sem ele, seu cadastro fica aguardando aprovação.</div>' + aceiteCadastro();
   return h;
 }
 function telaCompletar() {
@@ -3409,6 +3513,7 @@ function telaPerfil() {
   }
   var emOn = S.me.emails !== false;
   h += '<div class="sec">Avisos por e-mail</div><div class="card"><div class="row between" style="gap:12px"><div><b>' + (emOn ? 'Ligados' : 'Desligados') + '</b><div class="tiny mut">Rodada aberta, lembrete de domingo, duelos, venda no Mercado, lançamentos e fim de temporada' + (S.me.email ? ', em ' + esc(S.me.email) : '') + '.</div></div><button class="btn ' + (emOn ? 'gh' : 'lar') + ' sm" data-a="emailsToggle">' + (emOn ? 'Desligar' : 'Ligar') + '</button></div></div>';
+  h += secaoPrivacidade();
   h += '<button class="btn out full" style="margin-top:18px" data-a="sair">Sair</button>';
   return h;
 }
@@ -6303,6 +6408,116 @@ var A_SUPER = {
   }
 };
 
+/* ================== PRIVACIDADE: termos, aceite obrigatório e exclusão da conta ================== */
+var TERMO_HTML =
+  '<h4>1. O que é o Game Aura</h4><p>O Game Aura é um jogo interno, recreativo e sem fins comerciais, criado para integrar e aproximar as pessoas que trabalham na ConectCar e no icarros. Ele é organizado por <b>Tarcísio Buzelin</b> ("organizador") e mantido por um pequeno grupo de administradores do jogo. Não é um sistema oficial da empresa.</p>' +
+  '<h4>2. Participação voluntária</h4><p>Participar é opcional. Os resultados, rankings e conquistas do jogo <b>não são usados para avaliação de desempenho</b> nem para qualquer decisão de trabalho. Você pode parar de jogar ou excluir sua conta a qualquer momento.</p>' +
+  '<h4>3. Quem pode participar</h4><p>Pessoas convidadas, com cadastro aprovado pela administração do jogo ou com o código de acesso divulgado internamente. Cada pessoa pode ter uma única conta.</p>' +
+  '<h4>4. Créditos, carros e prêmios</h4><p>Créditos, carros, garagens e conquistas são <b>virtuais</b>: não têm valor em dinheiro, não podem ser trocados por dinheiro e só existem dentro do jogo. Quando houver brindes, as regras são divulgadas antes. As regras do jogo (pontuação, temporadas, preços) podem mudar para manter o jogo equilibrado.</p>' +
+  '<h4>5. Conduta</h4><p>Use nome, apelido e foto respeitosos e verdadeiros. Não é permitido trapacear (scripts, automações, explorar falhas, várias contas) nem usar o jogo para ofender alguém. A administração pode corrigir resultados, suspender ou bloquear contas em caso de abuso.</p>' +
+  '<h4>6. O que você envia</h4><p>Ao cadastrar foto, apelido, curiosidades e sugestões, você declara que pode usá-los e autoriza que apareçam dentro do jogo para os outros participantes (foto, apelido e área) ou para a administração (curiosidades e sugestões). As curiosidades podem virar perguntas do quiz "Quem do time…?".</p>' +
+  '<h4>7. Disponibilidade</h4><p>O jogo é oferecido como está, pode ter falhas, ficar fora do ar ou ser encerrado a qualquer momento, sem obrigação de manter dados ou créditos.</p>' +
+  '<h4>8. Encerramento da conta</h4><p>Você pode excluir sua conta em <b>Perfil › Privacidade e conta</b>. A exclusão apaga seus dados e todo o seu histórico, como descrito na Política de Privacidade.</p>' +
+  '<h4>9. Mudanças nestes termos</h4><p>Se o Termo ou a Política mudarem, você verá a versão nova ao entrar no jogo e precisará aceitar de novo para continuar jogando.</p>' +
+  '<h4>10. Contato</h4><p>Dúvidas, pedidos ou reclamações: <b>tgbhubs@gmail.com</b>.</p>';
+
+var POLITICA_HTML =
+  '<h4>1. Quem cuida dos seus dados</h4><p>O responsável pelos dados tratados no Game Aura é o organizador do jogo, <b>Tarcísio Buzelin</b>. Contato para qualquer assunto de privacidade: <b>tgbhubs@gmail.com</b>.</p>' +
+  '<h4>2. Quais dados usamos</h4><ul>' +
+  '<li><b>Cadastro:</b> nome e sobrenome, apelido, e-mail, área em que trabalha, foto e, se você quiser, curiosidades sobre você.</li>' +
+  '<li><b>Login:</b> o identificador da sua conta Google ou do seu e-mail. A senha (quando você entra com e-mail e senha) fica com o Google Firebase; o jogo não tem acesso a ela.</li>' +
+  '<li><b>Jogo:</b> respostas e tempos do quiz, tempos das corridas (rodada, treino e duelo), pontos, partidas do Placa! e do Super Aura, duelos e apostas, créditos, carros, compras, vendas e anúncios, conquistas, temporadas e suas preferências (por exemplo, receber ou não e-mails).</li>' +
+  '<li><b>Suporte:</b> sugestões e relatos de problema que você enviar, com a tela em que estava, a versão do app e o tipo de aparelho e navegador.</li>' +
+  '<li><b>Registros:</b> data e hora das ações no jogo e do seu aceite destes termos (com o tipo de aparelho e navegador).</li></ul>' +
+  '<p>Não coletamos CPF, telefone, endereço, localização nem dados sensíveis (como saúde, religião ou opinião política). Por favor, não coloque esse tipo de informação nas curiosidades ou nas sugestões.</p>' +
+  '<h4>3. Para que usamos</h4><ul><li>Criar e manter sua conta e fazer o jogo funcionar.</li><li>Montar rankings, temporadas, conquistas, garagens e o mercado de carros.</li><li>Criar perguntas do quiz a partir das curiosidades do time.</li><li>Enviar e-mails do jogo (boas-vindas, duelos, rodadas, lançamentos, resultados). Você pode desligar em Perfil › Avisos por e-mail.</li><li>Evitar trapaças e manter a segurança.</li><li>Responder sugestões e corrigir problemas.</li><li>Comprovar seu aceite destes termos e, se for o caso, a exclusão da sua conta.</li></ul>' +
+  '<h4>4. Base legal</h4><p>Tratamos seus dados com base no seu <b>consentimento</b>, dado ao aceitar estes termos (art. 7º, I, da LGPD), que você pode retirar a qualquer momento excluindo a conta. O registro mínimo de aceite e de exclusão é guardado para o <b>exercício regular de direitos</b> (art. 7º, VI).</p>' +
+  '<h4>5. Quem vê e com quem compartilhamos</h4><ul>' +
+  '<li><b>Outros participantes:</b> veem seu apelido, primeiro nome, foto, área, pontos, posições nos rankings, conquistas, garagem, partidas, duelos e anúncios.</li>' +
+  '<li><b>Administração do jogo:</b> vê também seu nome completo, e-mail, status do cadastro, curiosidades e sugestões, para aprovar cadastros, criar perguntas e cuidar do jogo.</li>' +
+  '<li><b>Google (Firebase e Gmail):</b> guarda os dados e roda o jogo (Firebase Authentication, Cloud Firestore e Cloud Functions, com servidores em São Paulo) e envia os e-mails (Gmail). O Google pode processar dados em outros países, com as proteções do próprio Google.</li>' +
+  '<li><b>GitHub:</b> hospeda as páginas do site. Ele não recebe seus dados de cadastro, só os registros técnicos comuns de acesso a qualquer site, como o endereço IP.</li></ul>' +
+  '<p>Não vendemos seus dados, não usamos para publicidade e não compartilhamos com a área de Pessoas, com gestores nem com terceiros para outras finalidades.</p>' +
+  '<h4>6. Por quanto tempo</h4><p>Enquanto sua conta existir. Se o jogo for encerrado, os dados serão apagados. Ao excluir sua conta, apagamos seus dados na hora e trocamos seu nome por "Jogador removido" nos registros que também são de outras pessoas (partidas, duelos, vendas e rankings), para não mudar o resultado delas. Fica apenas um <b>registro mínimo de comprovação</b>: o número de protocolo, as datas de aceite e de exclusão e a versão dos termos, sem nome, e-mail ou foto.</p>' +
+  '<h4>7. Seus direitos</h4><p>Você pode, a qualquer momento: ver e corrigir seus dados no Perfil; desligar os e-mails; pedir informações sobre o uso dos seus dados; retirar o consentimento e <b>excluir a conta e todos os seus dados</b> em Perfil › Privacidade e conta. Para outros pedidos, escreva para tgbhubs@gmail.com.</p>' +
+  '<h4>8. Segurança</h4><p>O acesso aos dados é controlado por login e por regras que limitam o que cada pessoa pode ler. Os resultados são gravados só pelo servidor do jogo.</p>' +
+  '<h4>9. Mudanças</h4><p>Quando esta política mudar, você verá a versão nova ao entrar e precisará aceitar de novo.</p>';
+
+function precisaAceite() {
+  if (!S.me) return false;
+  var a = S.me.aceite;
+  return !(a && a.versao === Privacidade.VERSAO);
+}
+function telaAceite() {
+  var ok = !!S.aceiteMarcado;
+  return bannerDemo() + '<div class="auth"><div class="wrap">' + wm(44) +
+    '<div class="card"><h3>Termo de Adesão e Política de Privacidade</h3>' +
+    '<p class="mut small">Para ' + (S.me.aceite ? 'continuar' : 'começar') + ' a jogar, leia e aceite os termos do Game Aura (versão ' + Privacidade.VERSAO + ', de ' + Privacidade.DATA + ').' + (S.me.aceite ? ' Os termos foram atualizados desde o seu último aceite.' : '') + '</p>' +
+    '<div class="priv-resumo"><b>Em resumo</b><ul>' +
+    '<li>O jogo é interno, recreativo e voluntário. Resultados não são usados para avaliação de desempenho.</li>' +
+    '<li>Usamos seu nome, apelido, e-mail, área, foto e seus resultados para fazer o jogo funcionar, montar rankings e enviar e-mails do jogo.</li>' +
+    '<li>Outros participantes veem seu apelido, foto, área e resultados. A administração vê também nome completo e e-mail.</li>' +
+    '<li>Os dados ficam no Google Firebase e os e-mails saem pelo Gmail. Nada é vendido nem usado para publicidade.</li>' +
+    '<li>Você pode excluir sua conta e todos os seus dados quando quiser, no Perfil.</li></ul></div>' +
+    '<details class="priv-doc"><summary>Ler o Termo de Adesão completo</summary>' + TERMO_HTML + '</details>' +
+    '<details class="priv-doc"><summary>Ler a Política de Privacidade completa</summary>' + POLITICA_HTML + '</details>' +
+    (S.authErro ? '<div class="err">' + esc(S.authErro) + '</div>' : '') +
+    '<label class="priv-ok"><input type="checkbox" id="fAceiteTermos" data-c="aceiteMarcar"' + (ok ? ' checked' : '') + '> <span>Li e aceito o <b>Termo de Adesão</b> e a <b>Política de Privacidade</b> do Game Aura.</span></label>' +
+    '<button class="btn lar full" style="margin-top:14px" data-a="aceitarTermos"' + (ok && !S.ocupado ? '' : ' disabled') + '>Aceitar e continuar</button>' +
+    '<p class="small" style="text-align:center;margin:12px 0 0"><button class="lnk" data-a="sair">Não aceito, sair</button></p></div></div></div>';
+}
+// caixa de aceite dentro do formulário de cadastro
+function aceiteCadastro() {
+  return '<label class="priv-ok" style="margin-top:14px"><input type="checkbox" id="fAceite"> <span>Li e aceito o <button class="lnk" type="button" data-a="verTermos" data-v="termo">Termo de Adesão</button> e a <button class="lnk" type="button" data-a="verTermos" data-v="politica">Política de Privacidade</button>.</span></label>';
+}
+function fmtDataHora(ms) { var d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+// seção do perfil
+function secaoPrivacidade() {
+  var a = S.me.aceite;
+  return '<div class="sec">Privacidade e conta</div><div class="card">' +
+    '<div class="row between" style="gap:10px;flex-wrap:wrap"><div style="min-width:0"><b class="small">Termos aceitos</b><div class="tiny mut">' + (a ? 'Versão ' + esc(a.versao) + ' · aceito em ' + fmtDataHora(a.em) + (a.id ? ' · registro ' + esc(a.id.slice(0, 8)) : '') : 'Ainda não aceitos') + '</div></div></div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gh sm" data-a="verTermos" data-v="termo">Termo de Adesão</button><button class="btn gh sm" data-a="verTermos" data-v="politica">Política de Privacidade</button></div>' +
+    '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b class="small">Excluir minha conta e meus dados</b><p class="tiny mut" style="margin:4px 0 10px">Apaga seu cadastro e todo o seu histórico no jogo. Não dá para desfazer.</p>' +
+    '<button class="btn sm priv-del" data-a="excluirConta">Excluir minha conta</button></div></div>';
+}
+
+var A_PRIV = {
+  verTermos: function (v) {
+    abrirModal('<h3>' + (v === 'politica' ? 'Política de Privacidade' : 'Termo de Adesão e Uso') + '</h3><p class="tiny mut">Versão ' + Privacidade.VERSAO + ' · ' + Privacidade.DATA + '</p><div class="priv-texto">' + (v === 'politica' ? POLITICA_HTML : TERMO_HTML) + '</div><div class="mact"><button class="btn lar" data-a="fecharModal">Fechar</button></div>');
+  },
+  aceitarTermos: function () {
+    var c = $('#fAceiteTermos'); if (!c || !c.checked) { toast('Marque que você leu e aceita os termos.'); return; }
+    S.ocupado = true; S.authErro = ''; R();
+    B.chamar('aceitarTermos', { versao: Privacidade.VERSAO, origem: 'popup' }).then(function () { S.aceiteMarcado = false; toast('Obrigado! Bom jogo.'); })
+      .catch(function (e) { S.authErro = msgErro(e); }).then(function () { S.ocupado = false; R(); });
+  },
+  excluirConta: function () {
+    abrirModal('<h3>Excluir sua conta?</h3>' +
+      '<div class="priv-alerta"><b>Atenção: isso apaga a sua conta inteira.</b> Você vai perder todo o seu histórico: pontos e posições nas rodadas e temporadas, conquistas, garagem, carros, créditos, tempos de treino, partidas, duelos e sugestões. Não dá para desfazer.</div>' +
+      '<p class="small">Nos registros que também são de outras pessoas (partidas, duelos, vendas e rankings), seu nome vira "Jogador removido". Fica só um registro mínimo da exclusão, sem nome, e-mail ou foto, com um <b>número de protocolo</b> que você vai receber na tela e por e-mail.</p>' +
+      '<p class="small">Se entrar de novo, você começa do zero.</p>' +
+      '<label class="f">Para confirmar, digite <b>EXCLUIR</b></label><input class="inp" id="fExcluir" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR">' +
+      '<div class="mact"><button class="btn gh" data-a="fecharModal">Cancelar</button><button class="btn priv-del" data-a="excluirContaConfirma">Sim, excluir tudo</button></div>');
+  },
+  excluirContaConfirma: function () {
+    var v = ($('#fExcluir') || {}).value || '';
+    if (v.trim().toUpperCase() !== 'EXCLUIR') { toast('Digite EXCLUIR para confirmar.'); return; }
+    var bt = document.querySelector('[data-a="excluirContaConfirma"]'); if (bt) { bt.disabled = true; bt.textContent = 'Excluindo…'; }
+    B.chamar('excluirConta', { confirmar: 'EXCLUIR' }).then(function (r) {
+      var prot = r && r.protocolo;
+      S.protocoloExclusao = prot;
+      abrirModal('<h3>Conta excluída</h3><p class="small">Seus dados foram apagados do Game Aura. Guarde o número de protocolo abaixo: com ele você pode confirmar, no futuro, que a exclusão foi feita e quando. Também enviamos uma cópia para o seu e-mail.</p>' +
+        '<div class="priv-prot"><span class="tiny mut">Protocolo da exclusão</span><b id="pProt">' + esc(prot || '') + '</b><span class="tiny mut">' + fmtDataHora((r && r.em) || Date.now()) + '</span></div>' +
+        '<div class="mact"><button class="btn gh" data-a="copiarProtocolo">Copiar protocolo</button><button class="btn lar" data-a="sairDepoisExcluir">Concluir</button></div>');
+    }).catch(function (e) { if (bt) { bt.disabled = false; bt.textContent = 'Sim, excluir tudo'; } toast(msgErro(e)); });
+  },
+  copiarProtocolo: function () {
+    var t = S.protocoloExclusao || '';
+    try { navigator.clipboard.writeText(t).then(function () { toast('Protocolo copiado.'); }, function () { toast(t); }); } catch (e) { toast(t); }
+  },
+  sairDepoisExcluir: function () { fecharModal(); B.sair(); }
+};
+
 /* ================== TRILHA DA CORRIDA ==================
    Música original no estilo dos jogos de corrida 8/16 bits (chiptune), gerada na hora com Web Audio:
    sem arquivo de áudio. Lá menor, ~150 BPM, duas partes (A e B) em loop; acelera um pouco a cada nível. */
@@ -7030,7 +7245,7 @@ function processarFoto(input) {
 /* ================== CADASTRO ================== */
 function lerCadastro() {
   var area = $('#fArea').value, nova = ($('#fAreaNova') || {}).value || '';
-  return { nome: $('#fNome').value.trim(), apelido: $('#fApelido').value.trim(), area: area, areaNova: nova.trim(), codigo: $('#fCodigo').value.trim().toUpperCase() };
+  return { nome: $('#fNome').value.trim(), apelido: $('#fApelido').value.trim(), area: area, areaNova: nova.trim(), codigo: $('#fCodigo').value.trim().toUpperCase(), aceite: !!($('#fAceite') && $('#fAceite').checked) };
 }
 function validarCadastro(c) {
   if (c.nome.split(/\s+/).length < 2) return 'Informe nome e sobrenome.';
@@ -7038,6 +7253,7 @@ function validarCadastro(c) {
   if (!c.area) return 'Selecione sua área.';
   if (c.area === '__nova' && c.areaNova.length < 2) return 'Digite o nome da sua área.';
   if (!S.fotoCad && !(S.user && S.user.foto)) return 'Coloque uma foto: o jogo é para o time se conhecer.';
+  if (!c.aceite) return 'Para participar, leia e aceite o Termo de Adesão e a Política de Privacidade.';
   return '';
 }
 function salvarCadastro(c) {
@@ -7060,7 +7276,11 @@ function salvarCadastro(c) {
       aviso = 'Código não reconhecido. Seu cadastro ficou aguardando aprovação.';
       return B.set('jogadores/' + uid, Object.assign({}, base, { papel: 'jogador', status: 'pendente' }));
     });
-  }).then(function () { if (aviso) S.authErro = aviso; });
+  }).then(function () {
+    if (aviso) S.authErro = aviso;
+    // registra o aceite feito no cadastro (se falhar, o aviso de aceite aparece ao entrar)
+    return B.chamar('aceitarTermos', { versao: Privacidade.VERSAO, origem: 'cadastro' }).catch(function () { });
+  });
 }
 
 /* ================== AÇÕES ================== */
@@ -7248,6 +7468,7 @@ var A = {
 };
 Object.keys(A_PLACA).forEach(function (k) { A[k] = A_PLACA[k]; });
 Object.keys(A_SUPER).forEach(function (k) { A[k] = A_SUPER[k]; });
+Object.keys(A_PRIV).forEach(function (k) { A[k] = A_PRIV[k]; });
 Object.keys(A_GAR).forEach(function (k) { A[k] = A_GAR[k]; });
 Object.keys(A_DUELO).forEach(function (k) { A[k] = A_DUELO[k]; });
 // foto obrigatória para jogar: o objetivo é interação, todo mundo precisa ser reconhecível no ranking e nas mesas
@@ -7270,6 +7491,7 @@ document.addEventListener('change', function (e) {
   if (c === 'areaNova') { var b = $('#boxAreaNova'); if (b) b.style.display = e.target.value === '__nova' ? 'block' : 'none'; }
   if (c === 'foto') processarFoto(e.target);
   if (c === 'importarPlanilha') importarPlanilha(e.target);
+  if (c === 'aceiteMarcar') { S.aceiteMarcado = e.target.checked; var bA = document.querySelector('[data-a="aceitarTermos"]'); if (bA) bA.disabled = !e.target.checked; }
   if (c === 'rankTemp') { S.rankTemp = e.target.value; S.rankRodada = ''; e.target.blur(); R(); }
 });
 document.addEventListener('input', function (e) {

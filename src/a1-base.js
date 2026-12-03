@@ -10,7 +10,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-12-02f';
+var BUILD = '2026-12-03a';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -270,6 +270,38 @@ function criarDemo() {
     }
     if (nome === 'placa') return demoPlaca(uid, jog, d, now);
     if (nome === 'superAura') return demoSuper(uid, jog, d, now);
+    if (nome === 'aceitarTermos') {
+      if (d.versao !== Privacidade.VERSAO) Logica.erro('Os termos foram atualizados. Recarregue a página.');
+      if (!jog) Logica.erro('Complete seu cadastro primeiro.');
+      var aid = 'A' + now.toString(36) + Math.floor(Math.random() * 1e4);
+      gravar('aceites/' + aid, { uid: uid, versao: d.versao, em: now, origem: d.origem || 'popup', aparelho: navigator.userAgent.slice(0, 180) });
+      gravar('jogadores/' + uid, { aceite: { versao: d.versao, em: now, id: aid } }, true);
+      return { ok: true, id: aid, em: now };
+    }
+    if (nome === 'excluirConta') {
+      if (d.confirmar !== 'EXCLUIR') Logica.erro('Digite EXCLUIR para confirmar.');
+      if (!jog || jog.papel === 'master') Logica.erro('A conta master não pode ser excluída por aqui.');
+      var abertos = Object.keys(col('duelos')).some(function (k) { var x = col('duelos')[k]; return (x.uids || []).indexOf(uid) >= 0 && ['pendente', 'andamento'].indexOf(x.status) >= 0; });
+      if (abertos) Logica.erro('Você tem um duelo em aberto. Termine, recuse ou cancele o duelo antes de excluir a conta.');
+      var naMesa = Object.keys(col('mesas')).some(function (k) { var x = col('mesas')[k]; return (x.uids || []).indexOf(uid) >= 0 && ['aguardando', 'jogando'].indexOf(x.status) >= 0; });
+      if (naMesa) Logica.erro('Você está numa mesa do Placa! ou do Super Aura. Saia da mesa ou termine a partida antes de excluir a conta.');
+      var PV = Privacidade, anon = 'removido-' + Logica.hash(uid).toString(36), prot = PV.protocolo(now, Math.random);
+      var acs = Object.keys(col('aceites')).filter(function (k) { return col('aceites')[k].uid === uid; });
+      gravar('exclusoes/' + prot, { protocolo: prot, ref: anon, excluidoEm: now, contaCriadaEm: jog.criadoEm || null, aceites: acs.map(function (k) { return { versao: col('aceites')[k].versao, em: col('aceites')[k].em }; }), versaoTermos: PV.VERSAO });
+      acs.forEach(function (k) { delete col('aceites')[k]; });
+      PV.APAGAR_POR_ID.concat(PV.ANONIMIZAR).forEach(function (cn) {
+        var c = col(cn);
+        Object.keys(c).forEach(function (id) {
+          if (PV.APAGAR_POR_ID.indexOf(cn) >= 0 && PV.docDaPessoa(cn, id, uid)) { delete c[id]; return; }
+          var novo = PV.anonimizar(c[id], uid, anon); if (novo) c[id] = novo;
+        });
+        notificar(cn);
+      });
+      Object.keys(col('perguntas')).forEach(function (id) { var nq = PV.anonimizarPergunta(col('perguntas')[id], uid, anon, [jog.nome, jog.apelido]); if (nq) col('perguntas')[id] = nq; });
+      notificar('perguntas');
+      salvar();
+      return { protocolo: prot, em: now };
+    }
     if (nome === 'garagem') return demoGaragem(uid, jog, d, now);
     if (nome === 'duelo') return demoDuelo(uid, jog, d, now);
     if (nome === 'treino') {

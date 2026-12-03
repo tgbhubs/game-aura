@@ -122,10 +122,18 @@ function fimTemporada(nome, temporada, top, minha, premio) {
     p('Seus carros e créditos continuam com você para a próxima temporada.');
   return { assunto: temporada + ': o resultado final', html: moldura(esc(temporada) + ' encerrada', corpo, { href: LINK, txt: 'Ver o ranking final' }) };
 }
+function contaExcluida(nome, protocolo, quando) {
+  const corpo = p('Oi, ' + esc(nome) + '. Conforme você pediu, sua conta no Game Aura foi excluída em ' + esc(quando) + '.') +
+    p('Apagamos seu cadastro (nome, apelido, e-mail, área e foto), sua garagem, seus créditos, seus tempos de treino, suas respostas e suas conquistas. Onde você aparecia em partidas, duelos e rankings de outras pessoas, seu nome foi trocado por "Jogador removido".') +
+    '<div style="background:#F2F4FA;border-radius:12px;padding:14px 16px;margin:4px 0 14px"><div style="font-size:13px;color:#5A6482">Número de protocolo da exclusão</div><div style="font-size:22px;font-weight:800;letter-spacing:1px;color:#14235E">' + esc(protocolo) + '</div></div>' +
+    p('Guarde este número. Ficamos apenas com um registro mínimo da exclusão (o protocolo, as datas de aceite e de exclusão e a versão dos termos), sem nome, e-mail ou foto, para comprovar que o pedido foi atendido. Se um dia quiser confirmar, escreva para ' + esc(REMETENTE) + ' informando o protocolo.') +
+    p('Se entrar de novo no Game Aura, você começa do zero, com um cadastro novo.');
+  return { assunto: 'Sua conta no Game Aura foi excluída · protocolo ' + protocolo, html: moldura('Conta excluída', corpo) };
+}
 async function enviar(para, msg) {
   const t = transporte();
   if (!t || !para || !/@/.test(para)) return false;
   try { await t.sendMail({ from: '"Game Aura" <' + REMETENTE + '>', to: para, subject: msg.assunto, html: msg.html }); return true; }
   catch (e) { console.error('email', para, e && e.message); return false; }
 }
-module.exports = { enviar, boasVindas, desafio, contraproposta, dueloAceito, dueloPrazo, dueloResultado, carroVendido, rodadaAberta, lembrete, lancamentos, novidades, fimTemporada, moldura };
+module.exports = { enviar, boasVindas, desafio, contraproposta, dueloAceito, dueloPrazo, dueloResultado, carroVendido, rodadaAberta, lembrete, lancamentos, novidades, fimTemporada, contaExcluida, moldura };
