@@ -399,6 +399,8 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('input', function (e) {
   var i = e.target.getAttribute && e.target.getAttribute('data-i');
+  if (i === 'simTempo') { var fv = formatarVolta(e.target.value); if (fv !== e.target.value) e.target.value = fv; return; }
+  if (i === 'simBuscaV') { SN.buscaV = e.target.value; var rv = $('#simResV'); if (rv) rv.innerHTML = simResultados(true); return; }
   if (i === 'simBusca') { SN.busca = e.target.value; var rs = $('#simRes'); if (rs) rs.innerHTML = simResultados(); return; }
   if (i === 'pergBusca') {
     S.pergBusca = e.target.value;

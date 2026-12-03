@@ -264,6 +264,19 @@ exports.simulador = onCall(async (req) => {
     return { id: ref.id, em: reg.em };
   }
   if (op === 'remover') { await db.doc('simulador/' + texto(d.id, 'id')).delete(); return { ok: true }; }
+  if (op === 'vincular') {
+    // junta as voltas registradas sem cadastro (pelo nome) a uma pessoa que se cadastrou depois
+    const de = String(d.nome || '').trim().toLowerCase(), j = dados(await db.doc('jogadores/' + texto(d.uid, 'uid')).get());
+    if (!de) throw new HttpsError('invalid-argument', 'Informe o nome usado no registro.');
+    if (!j || j.status !== 'ativo') throw new HttpsError('not-found', 'Pessoa não encontrada ou com cadastro ainda não aprovado.');
+    const ar = j.areaId ? dados(await db.doc('areas/' + j.areaId).get()) : null;
+    const vs = (await db.collection('simulador').where('convidado', '==', true).get()).docs.filter((v) => String(v.data().nome || '').trim().toLowerCase() === de);
+    if (!vs.length) throw new HttpsError('not-found', 'Nenhuma volta sem cadastro com esse nome.');
+    const b = db.batch(), now = Date.now();
+    vs.forEach((v) => b.update(v.ref, { uid: d.uid, nome: j.nome || '', ap: j.apelido || '', area: (ar && ar.nome) || '', convidado: false, nomeAvulso: v.data().nome, vinculadoEm: now, vinculadoPor: quem }));
+    await b.commit();
+    return { n: vs.length };
+  }
   throw new HttpsError('invalid-argument', 'Ação desconhecida.');
 });
 

@@ -10,7 +10,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-12-03c';
+var BUILD = '2026-12-03d';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -289,6 +289,13 @@ function criarDemo() {
         return { id: sid, em: now };
       }
       if (d.op === 'remover') { delete col('simulador')[d.id]; salvar(); notificar('simulador'); return { ok: true }; }
+      if (d.op === 'vincular') {
+        var de = String(d.nome || '').trim().toLowerCase(), jv = lerDoc('jogadores/' + d.uid), cs = col('simulador'), nv = 0;
+        if (!jv || jv.status !== 'ativo') Logica.erro('Pessoa não encontrada ou com cadastro ainda não aprovado.');
+        Object.keys(cs).forEach(function (k) { var v = cs[k]; if (v.convidado && String(v.nome || '').trim().toLowerCase() === de) { cs[k] = Object.assign(v, { uid: d.uid, nome: jv.nome || '', ap: jv.apelido || '', area: (col('areas')[jv.areaId] || {}).nome || '', convidado: false, nomeAvulso: v.nome, vinculadoEm: now }); nv++; } });
+        if (!nv) Logica.erro('Nenhuma volta sem cadastro com esse nome.');
+        salvar(); notificar('simulador'); return { n: nv };
+      }
     }
     if (nome === 'aceitarTermos') {
       if (d.versao !== Privacidade.VERSAO) Logica.erro('Os termos foram atualizados. Recarregue a página.');
