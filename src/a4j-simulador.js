@@ -33,7 +33,9 @@ function cartaoSimuladorInicio() {
   if (!simAtivo()) return '';
   if (!S.subSim) S.subSim = B.ouvirCol('simulador', null, function (m) { D.simulador = m; if (S.tab === 'inicio') R(); });
   var vs = D.simulador ? Object.keys(D.simulador).map(function (k) { return D.simulador[k]; }) : null;
-  var h = '<div class="sec">🏁 Evento ao vivo</div><div class="card sim-card"><div class="sim-top"><div><b>' + SIM.titulo + '</b><span>' + SIM.sub + '</span></div><span class="sim-live">AO VIVO</span></div>';
+  var h = '<div class="sec">🏁 Evento ao vivo</div><div class="card sim-card"><div class="sim-top"><div><b>' + SIM.titulo + '</b><span>' + SIM.sub + '</span></div><span class="sim-live">AO VIVO</span></div>' +
+    '<p class="small sim-desc">Na festa de fim de ano da ConectCar tem simulador de corrida! Pilote o <b>Stock Car icarros 2023</b> no Automobilista 2 e faça sua melhor volta em <b>Interlagos</b>, todos com o mesmo acerto do carro. A equipe da Nox Concept registra seu tempo aqui no app, e vale a melhor volta de cada pessoa.</p>' +
+    '<div class="sim-premio">🏆 <span>Os <b>3 melhores tempos</b> ganham brindes!</span></div>';
   if (!vs) return h + '<div class="tiny mut">Carregando…</div></div>';
   var rk = simRanking(vs), eu = S.user && rk.filter(function (x) { return x.uid === S.user.uid; })[0];
   if (!rk.length) h += '<p class="small mut" style="margin:8px 0 0">Ninguém registrou volta ainda. Vá até o simulador e faça a sua melhor volta em Interlagos!</p>';
@@ -47,7 +49,7 @@ function cartaoSimuladorInicio() {
 function simLinha(x) {
   var j = x.uid && D.jogadores ? D.jogadores[x.uid] : null, eu = S.user && x.uid === S.user.uid;
   return '<div class="sim-l' + (eu ? ' eu' : '') + '"><span class="pos p' + x.pos + '">' + x.pos + '</span>' + (j ? avatar(j, x.uid, 'sm') : '<span class="av sm" style="background:#7A849E">' + esc((x.nome || '?').charAt(0).toUpperCase()) + '</span>') +
-    '<div class="nm"><b>' + esc(simNome(x)) + (x.convidado ? ' <span class="tag" style="font-size:10px">convidado</span>' : '') + '</b><span>' + esc(x.area || '') + (x.area ? ' · ' : '') + 'às ' + horaCurta(x.melhor.em) + (x.n > 1 ? ' · ' + x.n + ' voltas' : '') + '</span></div>' +
+    '<div class="nm"><b>' + (x.pos <= 3 ? ['🥇', '🥈', '🥉'][x.pos - 1] + ' ' : '') + esc(simNome(x)) + (x.convidado ? ' <span class="tag" style="font-size:10px">convidado</span>' : '') + '</b><span>' + esc(x.area || '') + (x.area ? ' · ' : '') + 'às ' + horaCurta(x.melhor.em) + (x.n > 1 ? ' · ' + x.n + ' voltas' : '') + '</span></div>' +
     '<div class="sim-t"><b>' + fmtVolta(x.melhor.tempo) + '</b>' + (x.gap ? '<span>+' + (x.gap / 1000).toFixed(3).replace('.', ',') + '</span>' : '') + '</div></div>';
 }
 
@@ -164,7 +166,7 @@ var A_SIM = {
   },
   simRanking: function () {
     var vs = Object.keys(D.simulador || {}).map(function (k) { return D.simulador[k]; }), rk = simRanking(vs);
-    abrirModal('<h3>' + SIM.titulo + '</h3><p class="tiny mut">' + SIM.sub + ' · melhor volta de cada pessoa</p><div class="sim-lista" style="max-height:60vh;overflow:auto">' + (rk.length ? rk.map(simLinha).join('') : '<div class="empty">Nenhuma volta ainda.</div>') + '</div><div class="mact"><button class="btn lar" data-a="fecharModal">Fechar</button></div>');
+    abrirModal('<h3>' + SIM.titulo + '</h3><p class="tiny mut">' + SIM.sub + ' · melhor volta de cada pessoa · 🏆 os 3 primeiros ganham brindes</p><div class="sim-lista" style="max-height:60vh;overflow:auto">' + (rk.length ? rk.map(simLinha).join('') : '<div class="empty">Nenhuma volta ainda.</div>') + '</div><div class="mact"><button class="btn lar" data-a="fecharModal">Fechar</button></div>');
   },
   simPinSalvar: function () {
     var p = (($('#fSimPin') || {}).value || '').trim();
