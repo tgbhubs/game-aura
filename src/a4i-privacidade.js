@@ -33,6 +33,8 @@ var POLITICA_HTML =
   '<h4>8. Segurança</h4><p>O acesso aos dados é controlado por login e por regras que limitam o que cada pessoa pode ler. Os resultados são gravados só pelo servidor do jogo.</p>' +
   '<h4>9. Mudanças</h4><p>Quando esta política mudar, você verá a versão nova ao entrar e precisará aceitar de novo.</p>';
 
+// lembra quais textos completos estão abertos, para não fecharem quando a tela for atualizada
+document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('priv-doc')) { S.privAberto = S.privAberto || {}; S.privAberto[d.getAttribute('data-k')] = d.open; } }, true);
 function precisaAceite() {
   if (!S.me) return false;
   var a = S.me.aceite;
@@ -49,12 +51,13 @@ function telaAceite() {
     '<li>Outros participantes veem seu apelido, foto, área e resultados. A administração vê também nome completo e e-mail.</li>' +
     '<li>Os dados ficam no Google Firebase e os e-mails saem pelo Gmail. Nada é vendido nem usado para publicidade.</li>' +
     '<li>Você pode excluir sua conta e todos os seus dados quando quiser, no Perfil.</li></ul></div>' +
-    '<details class="priv-doc"><summary>Ler o Termo de Adesão completo</summary>' + TERMO_HTML + '</details>' +
-    '<details class="priv-doc"><summary>Ler a Política de Privacidade completa</summary>' + POLITICA_HTML + '</details>' +
+    '<details class="priv-doc" data-k="termo"' + (S.privAberto && S.privAberto.termo ? ' open' : '') + '><summary>Ler o Termo de Adesão completo</summary>' + TERMO_HTML + '</details>' +
+    '<details class="priv-doc" data-k="politica"' + (S.privAberto && S.privAberto.politica ? ' open' : '') + '><summary>Ler a Política de Privacidade completa</summary>' + POLITICA_HTML + '</details>' +
     (S.authErro ? '<div class="err">' + esc(S.authErro) + '</div>' : '') +
     '<label class="priv-ok"><input type="checkbox" id="fAceiteTermos" data-c="aceiteMarcar"' + (ok ? ' checked' : '') + '> <span>Li e aceito o <b>Termo de Adesão</b> e a <b>Política de Privacidade</b> do Game Aura.</span></label>' +
     '<button class="btn lar full" style="margin-top:14px" data-a="aceitarTermos"' + (ok && !S.ocupado ? '' : ' disabled') + '>Aceitar e continuar</button>' +
-    '<p class="small" style="text-align:center;margin:12px 0 0"><button class="lnk" data-a="sair">Não aceito, sair</button></p></div></div></div>';
+    '<p class="small" style="text-align:center;margin:12px 0 0"><button class="lnk" data-a="sair">Não aceito, sair</button></p>' +
+    '<p class="tiny mut" style="text-align:center;margin:8px 0 0">Sem o aceite você não joga, mas seus dados continuam guardados. Se preferir apagá-los, <button class="lnk tiny" data-a="excluirConta">exclua sua conta</button>.</p></div></div></div>';
 }
 // caixa de aceite dentro do formulário de cadastro
 function aceiteCadastro() {

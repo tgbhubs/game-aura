@@ -1,5 +1,5 @@
 /* ================== ADMINISTRAÇÃO ================== */
-var ADM_ABAS = [['temporada', 'Temporada'], ['perguntas', 'Perguntas'], ['pessoas', 'Pessoas'], ['areas', 'Áreas'], ['corrida', 'Corrida'], ['qeq', 'Quem é quem'], ['sugestoes', 'Sugestões']];
+var ADM_ABAS = [['temporada', 'Temporada'], ['perguntas', 'Perguntas'], ['pessoas', 'Pessoas'], ['areas', 'Áreas'], ['corrida', 'Corrida'], ['qeq', 'Quem é quem'], ['sugestoes', 'Sugestões'], ['termos', 'Termos']];
 function telaAdm() {
   var h = '<div class="row between" style="margin-top:16px"><h2 style="font-size:22px;font-weight:900">Administração</h2>' + (ehMaster() ? '<span class="tag gold">Master</span>' : '<span class="tag nv">Adm</span>') + '</div><div class="chips">';
   ADM_ABAS.forEach(function (a) { h += '<button class="chip' + (S.admTab === a[0] ? ' on' : '') + '" data-a="admTab" data-v="' + a[0] + '">' + a[1] + '</button>'; });
@@ -12,7 +12,28 @@ function telaAdm() {
   else if (t === 'corrida') h += admCorrida();
   else if (t === 'qeq') h += admQeq();
   else if (t === 'sugestoes') h += admSugestoes();
+  else if (t === 'termos') h += admTermos();
   return h;
+}
+
+/* ---------- Termos: quem já aceitou o Termo de Adesão e a Política de Privacidade ---------- */
+function admTermos() {
+  var V = Privacidade.VERSAO, f = S.termosFiltro || 'pendentes';
+  var l = Object.keys(D.jogadores).map(function (k) { var j = D.jogadores[k]; return { uid: k, j: j, a: j.aceite, ok: !!(j.aceite && j.aceite.versao === V) }; })
+    .filter(function (x) { return x.j.status !== 'bloqueado'; });
+  var nOk = l.filter(function (x) { return x.ok; }).length;
+  var vis = l.filter(function (x) { return f === 'todos' || (f === 'aceitos' ? x.ok : !x.ok); })
+    .sort(function (a, b) { return f === 'aceitos' ? (b.a.em - a.a.em) : (nomeExib(a.j) || '').localeCompare(nomeExib(b.j) || ''); });
+  var h = '<div class="card"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><b style="font-size:22px">' + nOk + ' de ' + l.length + '</b><div class="tiny mut">aceitaram a versão ' + V + ' (' + Privacidade.DATA + ')</div></div>' +
+    '<div class="row" style="gap:6px">' + [['pendentes', 'Sem aceite (' + (l.length - nOk) + ')'], ['aceitos', 'Aceitos (' + nOk + ')'], ['todos', 'Todos']].map(function (o) { return '<button class="chip' + (f === o[0] ? ' on' : '') + '" data-a="termosFiltro" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
+    '<p class="tiny mut" style="margin:10px 0 0">Quem não aceitou não consegue jogar: vê o aviso dos termos ao entrar. Os registros detalhados de cada aceite ficam na coleção <b>aceites</b> e os de exclusão de conta na coleção <b>exclusoes</b> (console do Firebase).</p></div>';
+  h += '<div class="card" style="padding:6px 16px">';
+  if (!vis.length) h += '<div class="empty">Ninguém nesta lista.</div>';
+  vis.forEach(function (x) {
+    var st = x.ok ? '<span class="tag ok">✓ ' + fmtDataHora(x.a.em) + '</span>' : x.a ? '<span class="tag nv">Aceitou a versão ' + esc(x.a.versao) + '</span>' : '<span class="tag">Sem aceite</span>';
+    h += '<div class="rk"><span>' + avatar(x.j, x.uid, 'sm') + '</span><div class="nm"><b>' + esc(nomeExib(x.j)) + '</b><span>' + esc((x.j.nome || '') + (x.j.areaId && D.areas[x.j.areaId] ? ' · ' + D.areas[x.j.areaId].nome : '')) + (x.j.status === 'pendente' ? ' · cadastro pendente' : '') + '</span></div><div style="text-align:right">' + st + '</div></div>';
+  });
+  return h + '</div>';
 }
 
 /* ---------- Sugestões, melhorias e problemas enviados pelo time ---------- */

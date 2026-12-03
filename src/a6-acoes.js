@@ -370,6 +370,7 @@ var A = {
 Object.keys(A_PLACA).forEach(function (k) { A[k] = A_PLACA[k]; });
 Object.keys(A_SUPER).forEach(function (k) { A[k] = A_SUPER[k]; });
 Object.keys(A_PRIV).forEach(function (k) { A[k] = A_PRIV[k]; });
+A.termosFiltro = function (v) { S.termosFiltro = v; R(); };
 Object.keys(A_GAR).forEach(function (k) { A[k] = A_GAR[k]; });
 Object.keys(A_DUELO).forEach(function (k) { A[k] = A_DUELO[k]; });
 // foto obrigatória para jogar: o objetivo é interação, todo mundo precisa ser reconhecível no ranking e nas mesas

@@ -13,8 +13,11 @@ function render(forcar) {
   var ae = document.activeElement;
   if (forcar !== true && ae && ae.closest && ae.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) { S.renderPendente = true; return; }
   S.renderPendente = false;
-  var y = window.scrollY;
-  $('#app').innerHTML = tela();
+  var y = window.scrollY, html = tela();
+  // nada mudou na tela: não redesenha (evita fechar textos abertos e perder a posição de leitura)
+  if (html === S._ultHtml && $('#app').innerHTML) { S.manterScroll = true; return; }
+  S._ultHtml = html;
+  $('#app').innerHTML = html;
   if (S.manterScroll) window.scrollTo(0, y);
   S.manterScroll = true;
 }
