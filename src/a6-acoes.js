@@ -371,6 +371,7 @@ Object.keys(A_PLACA).forEach(function (k) { A[k] = A_PLACA[k]; });
 Object.keys(A_SUPER).forEach(function (k) { A[k] = A_SUPER[k]; });
 Object.keys(A_PRIV).forEach(function (k) { A[k] = A_PRIV[k]; });
 A.termosFiltro = function (v) { S.termosFiltro = v; R(); };
+Object.keys(A_SIM).forEach(function (k) { A[k] = A_SIM[k]; });
 Object.keys(A_GAR).forEach(function (k) { A[k] = A_GAR[k]; });
 Object.keys(A_DUELO).forEach(function (k) { A[k] = A_DUELO[k]; });
 // foto obrigatória para jogar: o objetivo é interação, todo mundo precisa ser reconhecível no ranking e nas mesas
@@ -398,6 +399,7 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('input', function (e) {
   var i = e.target.getAttribute && e.target.getAttribute('data-i');
+  if (i === 'simBusca') { SN.busca = e.target.value; var rs = $('#simRes'); if (rs) rs.innerHTML = simResultados(); return; }
   if (i === 'pergBusca') {
     S.pergBusca = e.target.value;
     clearTimeout(S._tb);

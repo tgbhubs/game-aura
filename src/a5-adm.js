@@ -1,5 +1,5 @@
 /* ================== ADMINISTRAÇÃO ================== */
-var ADM_ABAS = [['temporada', 'Temporada'], ['perguntas', 'Perguntas'], ['pessoas', 'Pessoas'], ['areas', 'Áreas'], ['corrida', 'Corrida'], ['qeq', 'Quem é quem'], ['sugestoes', 'Sugestões'], ['termos', 'Termos']];
+var ADM_ABAS = [['temporada', 'Temporada'], ['perguntas', 'Perguntas'], ['pessoas', 'Pessoas'], ['areas', 'Áreas'], ['corrida', 'Corrida'], ['qeq', 'Quem é quem'], ['sugestoes', 'Sugestões'], ['termos', 'Termos'], ['simulador', 'Simulador']];
 function telaAdm() {
   var h = '<div class="row between" style="margin-top:16px"><h2 style="font-size:22px;font-weight:900">Administração</h2>' + (ehMaster() ? '<span class="tag gold">Master</span>' : '<span class="tag nv">Adm</span>') + '</div><div class="chips">';
   ADM_ABAS.forEach(function (a) { h += '<button class="chip' + (S.admTab === a[0] ? ' on' : '') + '" data-a="admTab" data-v="' + a[0] + '">' + a[1] + '</button>'; });
@@ -13,6 +13,7 @@ function telaAdm() {
   else if (t === 'qeq') h += admQeq();
   else if (t === 'sugestoes') h += admSugestoes();
   else if (t === 'termos') h += admTermos();
+  else if (t === 'simulador') h += admSimulador();
   return h;
 }
 

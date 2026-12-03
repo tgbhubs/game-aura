@@ -211,6 +211,28 @@ table.t td.n,table.t th.n{text-align:right}
 .empty{text-align:center;color:var(--mut);padding:22px 8px;font-size:14px}
 /* ===== Placa! ===== */
 #ov.pl{overflow:hidden}
+/* ===== Simulador (festa) ===== */
+.sim-card{border:2px solid #EC7000}
+.sim-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sim-top b{display:block;font-size:17px}.sim-top span{font-size:12.5px;color:var(--mut)}
+.sim-live{background:#E5322D;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;border-radius:99px;padding:3px 9px;animation:simPisca 1.6s infinite}
+@keyframes simPisca{50%{opacity:.55}}
+.sim-lista.eu{border-top:1px dashed var(--line);margin-top:4px}
+.sim-l{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sim-l:last-child{border-bottom:0}.sim-l.eu{background:var(--soft);border-radius:10px;padding:8px}
+.sim-l .nm{flex:1;min-width:0}.sim-l .nm b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sim-l .nm span{font-size:12px;color:var(--mut)}
+.sim-t{text-align:right}.sim-t b{display:block;font-variant-numeric:tabular-nums;font-size:16px;font-weight:900}.sim-t span{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sim-nox{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+.sim-hd{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.sim-hd b{display:block;font-size:17px}.sim-hd span{font-size:12.5px;opacity:.8}
+.sim-res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sim-res button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;color:inherit;cursor:pointer}
+.sim-res button span,.sim-sel span{font-size:12.5px;color:var(--mut)}
+.sim-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.sim-sel b{display:block}
+.sim-tempo{font-size:26px;font-weight:800;text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.sim-ok{background:#E7F6EE;color:#0F6B3E;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.sim-link{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;word-break:break-all;user-select:all}
 /* ===== Privacidade ===== */
 .priv-resumo{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px}
 .priv-resumo ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
@@ -1144,7 +1166,7 @@ span.pc{display:flex}
   // coleções cujo documento é da pessoa (id = uid, ou id contém o uid): apagadas inteiras
   PV.APAGAR_POR_ID = ['jogadores', 'garagens', 'carteira', 'treinos', 'quiz', 'corrida', 'maos', 'sugestoes'];
   // coleções com registros compartilhados com outras pessoas: o uid vira um código anônimo e o nome some
-  PV.ANONIMIZAR = ['placar', 'mesas', 'montes', 'placaPartidas', 'duelos', 'transacoes', 'estoque', 'anuncios', 'areas'];
+  PV.ANONIMIZAR = ['simulador', 'placar', 'mesas', 'montes', 'placaPartidas', 'duelos', 'transacoes', 'estoque', 'anuncios', 'areas'];
   var NOMES = ['ap', 'nm', 'apelido', 'nome'];
 
   // troca o uid pelo código anônimo em valores e chaves; apaga nome, foto e e-mail onde a pessoa aparece
@@ -2020,7 +2042,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-12-03b';
+var BUILD = '2026-12-03c';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -2239,8 +2261,8 @@ function criarDemo() {
   function rodadaCom(id) { var r = lerDoc('rodadas/' + id); if (r) r.id = id; return r; }
   function tentativas(rid, uid) { var t = []; for (var n = 1; n <= 3; n++) t.push(lerDoc('corrida/' + rid + '_' + uid + '_' + n)); return t; }
   function demoFuncao(nome, d) {
-    if (!usuario) Logica.erro('Faça login.');
-    var uid = usuario.uid, now = Date.now(), jog = lerDoc('jogadores/' + uid), r;
+    if (!usuario && nome !== 'simulador') Logica.erro('Faça login.');
+    var uid = usuario ? usuario.uid : '', now = Date.now(), jog = uid ? lerDoc('jogadores/' + uid) : null, r;
     if (nome === 'iniciarQuiz' || nome === 'responderQuiz') {
       var rod = rodadaCom(d.rodadaId);
       var ctx = { now: now, uid: uid, jog: jog, rodada: rod, gab: lerDoc('gabarito/' + d.rodadaId), quiz: lerDoc('quiz/' + d.rodadaId + '_' + uid), idx: d.idx, alt: d.alt };
@@ -2280,6 +2302,26 @@ function criarDemo() {
     }
     if (nome === 'placa') return demoPlaca(uid, jog, d, now);
     if (nome === 'superAura') return demoSuper(uid, jog, d, now);
+    if (nome === 'simulador') {
+      var pinOk = (col('segredos').simulador || {}).pin, admOk = jog && (jog.papel === 'adm' || (col('config').geral || {}).masterUid === uid);
+      if (!admOk && !(pinOk && String(d.pin || '').trim() === String(pinOk))) Logica.erro('PIN inválido.');
+      if (d.op === 'entrar') return { ok: true, adm: !!admOk };
+      if (d.op === 'lista') {
+        var js = col('jogadores'), ar = col('areas');
+        return { pessoas: Object.keys(js).filter(function (k) { return js[k].status === 'ativo'; }).map(function (k) { return { uid: k, nome: js[k].nome || '', ap: js[k].apelido || '', area: (ar[js[k].areaId] || {}).nome || '' }; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); }),
+          voltas: Object.keys(col('simulador')).map(function (k) { var v = clone(col('simulador')[k]); v.id = k; return v; }).sort(function (a, b) { return b.em - a.em; }) };
+      }
+      if (d.op === 'registrar') {
+        if (!(d.tempo >= 40000 && d.tempo <= 300000)) Logica.erro('Tempo fora do esperado (entre 0:40 e 5:00).');
+        var reg;
+        if (d.uid) { var jj = lerDoc('jogadores/' + d.uid); reg = { uid: d.uid, nome: jj.nome || '', ap: jj.apelido || '', area: (col('areas')[jj.areaId] || {}).nome || '', convidado: false }; }
+        else reg = { uid: '', nome: String(d.nome || '').trim(), ap: '', area: String(d.area || '').trim(), convidado: true };
+        reg.tempo = Math.round(d.tempo); reg.em = now; reg.por = admOk ? 'adm:' + uid : 'operador'; reg.evento = 'festa2026';
+        var sid = 'V' + now.toString(36) + Math.floor(Math.random() * 1e4); col('simulador')[sid] = reg; salvar(); notificar('simulador');
+        return { id: sid, em: now };
+      }
+      if (d.op === 'remover') { delete col('simulador')[d.id]; salvar(); notificar('simulador'); return { ok: true }; }
+    }
     if (nome === 'aceitarTermos') {
       if (d.versao !== Privacidade.VERSAO) Logica.erro('Os termos foram atualizados. Recarregue a página.');
       if (!jog) Logica.erro('Complete seu cadastro primeiro.');
@@ -3057,6 +3099,7 @@ function bannerDemo() {
 }
 function tela() {
   if (!DEMO && !FB_OK) return telaErroConexao();
+  if (ehTelaNox()) return telaNox();
   if (!D.configOk) return carregando('Carregando…');
   if (!S.user) return telaAuth();
   if (!S.meOk) return carregando('Carregando seu cadastro…');
@@ -3204,6 +3247,7 @@ function cartoesJogo(detalhado) {
 function telaInicio() {
   var h = avisoVezPlaca() + avisoDuelo();
   if (S.me && !S.me.foto) h += '<div class="card gmulta" style="margin-top:14px"><b>📷 Falta sua foto</b><p class="small" style="margin:4px 0 8px">Para jogar, coloque uma foto: ela aparece no ranking, nas mesas e nas conquistas. É assim que o time se conhece.</p><label class="btn lar sm" style="margin:0">Escolher foto<input type="file" accept="image/*" data-c="foto" style="display:none"></label></div>';
+  h += cartaoSimuladorInicio();
   h += heroRodada();
   h += cartoesJogo(false);
   h += cartaoPlacaInicio();
@@ -6524,6 +6568,156 @@ var A_PRIV = {
   sairDepoisExcluir: function () { fecharModal(); B.sair(); }
 };
 
+/* ================== DESAFIO DO SIMULADOR (festa de fim de ano) ==================
+   Automobilista 2 · Stock Car 2023 do icarros · Interlagos. Prestadores registram a melhor volta de cada pessoa
+   na tela #nox (com PIN); o ranking (melhor volta por pessoa) aparece no Início para todo mundo acompanhar. */
+var SIM = { titulo: 'Desafio do Simulador', sub: 'Stock Car icarros 2023 · Interlagos', ate: Date.UTC(2026, 11, 11, 3) };
+function fmtVolta(ms) { ms = Math.round(ms); var m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000), r = ms % 1000; return m + ':' + ('0' + s).slice(-2) + '.' + ('00' + r).slice(-3); }
+// aceita 1:32.456, 1:32,456, 1.32.456, 92.456 ou 1:32 (milésimos opcionais)
+function lerVolta(t) {
+  t = String(t || '').trim().replace(/\s+/g, '').replace(/,/g, '.');
+  var m = t.match(/^(\d{1,2})[:.](\d{1,2})(?:\.(\d{1,3}))?$/), ms;
+  if (m && m[2].length === 2) ms = (+m[1]) * 60000 + (+m[2]) * 1000 + (m[3] ? +(m[3] + '00').slice(0, 3) : 0);
+  else { var x = t.match(/^(\d{2,3})(?:\.(\d{1,3}))?$/); if (x) ms = (+x[1]) * 1000 + (x[2] ? +(x[2] + '00').slice(0, 3) : 0); }
+  return ms >= 40000 && ms <= 300000 ? ms : 0;
+}
+function horaCurta(ms) { return new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+// melhor volta por pessoa
+function simRanking(voltas) {
+  var por = {};
+  (voltas || []).forEach(function (v) {
+    var k = v.uid ? 'u:' + v.uid : 'c:' + String(v.nome || '').toLowerCase();
+    var x = por[k] = por[k] || { k: k, uid: v.uid, nome: v.nome, ap: v.ap, area: v.area, convidado: v.convidado, n: 0, melhor: null };
+    x.n++;
+    if (!x.melhor || v.tempo < x.melhor.tempo || (v.tempo === x.melhor.tempo && v.em < x.melhor.em)) x.melhor = v;
+  });
+  var arr = Object.keys(por).map(function (k) { return por[k]; }).sort(function (a, b) { return a.melhor.tempo - b.melhor.tempo || a.melhor.em - b.melhor.em; });
+  arr.forEach(function (x, i) { x.pos = i + 1; x.gap = i ? x.melhor.tempo - arr[0].melhor.tempo : 0; });
+  return arr;
+}
+function simNome(x) { if (x.uid && D.jogadores && D.jogadores[x.uid]) return nomeExib(D.jogadores[x.uid]); return x.ap || x.nome || 'Convidado'; }
+
+/* ---------- Início: acompanhamento ao vivo ---------- */
+function simAtivo() { return Date.now() < SIM.ate; }
+function cartaoSimuladorInicio() {
+  if (!simAtivo()) return '';
+  if (!S.subSim) S.subSim = B.ouvirCol('simulador', null, function (m) { D.simulador = m; if (S.tab === 'inicio') R(); });
+  var vs = D.simulador ? Object.keys(D.simulador).map(function (k) { return D.simulador[k]; }) : null;
+  var h = '<div class="sec">🏁 Evento ao vivo</div><div class="card sim-card"><div class="sim-top"><div><b>' + SIM.titulo + '</b><span>' + SIM.sub + '</span></div><span class="sim-live">AO VIVO</span></div>';
+  if (!vs) return h + '<div class="tiny mut">Carregando…</div></div>';
+  var rk = simRanking(vs), eu = S.user && rk.filter(function (x) { return x.uid === S.user.uid; })[0];
+  if (!rk.length) h += '<p class="small mut" style="margin:8px 0 0">Ninguém registrou volta ainda. Vá até o simulador e faça a sua melhor volta em Interlagos!</p>';
+  else {
+    h += '<div class="sim-lista">' + rk.slice(0, 5).map(simLinha).join('') + '</div>';
+    if (eu && eu.pos > 5) h += '<div class="sim-lista eu">' + simLinha(eu) + '</div>';
+    h += '<div class="row between" style="margin-top:8px"><span class="tiny mut">' + rk.length + ' piloto' + (rk.length > 1 ? 's' : '') + ' · ' + vs.length + ' volta' + (vs.length > 1 ? 's' : '') + ' registrada' + (vs.length > 1 ? 's' : '') + '</span><button class="lnk small" data-a="simRanking">Ranking completo</button></div>';
+  }
+  return h + '</div>';
+}
+function simLinha(x) {
+  var j = x.uid && D.jogadores ? D.jogadores[x.uid] : null, eu = S.user && x.uid === S.user.uid;
+  return '<div class="sim-l' + (eu ? ' eu' : '') + '"><span class="pos p' + x.pos + '">' + x.pos + '</span>' + (j ? avatar(j, x.uid, 'sm') : '<span class="av sm" style="background:#7A849E">' + esc((x.nome || '?').charAt(0).toUpperCase()) + '</span>') +
+    '<div class="nm"><b>' + esc(simNome(x)) + (x.convidado ? ' <span class="tag" style="font-size:10px">convidado</span>' : '') + '</b><span>' + esc(x.area || '') + (x.area ? ' · ' : '') + 'às ' + horaCurta(x.melhor.em) + (x.n > 1 ? ' · ' + x.n + ' voltas' : '') + '</span></div>' +
+    '<div class="sim-t"><b>' + fmtVolta(x.melhor.tempo) + '</b>' + (x.gap ? '<span>+' + (x.gap / 1000).toFixed(3).replace('.', ',') + '</span>' : '') + '</div></div>';
+}
+
+/* ---------- tela dos prestadores: #nox ---------- */
+var SN = { pin: '', ok: false, pessoas: null, voltas: [], busca: '', sel: null, conv: false, msg: '', erro: '' };
+try { SN.pin = sessionStorage.getItem('simPin') || ''; } catch (e) { }
+function ehTelaNox() { return location.hash === '#nox'; }
+function simCarregar() {
+  return B.chamar('simulador', { op: 'lista', pin: SN.pin }).then(function (r) { SN.pessoas = r.pessoas; SN.voltas = r.voltas; SN.ok = true; render(true); })
+    .catch(function (e) { SN.erro = msgErro(e); SN.ok = false; render(true); });
+}
+function telaNox() {
+  var h = '<div class="sim-nox"><div class="sim-hd">' + wm(30) + '<div style="flex:1"><b>Registro de voltas</b><span>' + SIM.sub + '</span></div>' + (ehAdmLogado() ? '<button class="btn sm gh" data-a="simSairNox">Voltar ao jogo</button>' : '') + '</div>';
+  if (!SN.ok) {
+    if (!SN.tentou && (SN.pin || ehAdmLogado())) { SN.tentou = true; setTimeout(simCarregar, 0); return h + '<div class="loading"><div class="spin"></div><div>Abrindo…</div></div></div>'; }
+    return h + '<div class="card"><h3>Acesso dos operadores</h3><p class="small mut">Digite o PIN do simulador, informado pela organização.</p>' +
+      '<input class="inp" id="simPin" inputmode="numeric" autocomplete="off" placeholder="PIN" value="' + esc(SN.pin) + '">' + (SN.erro ? '<div class="err">' + esc(SN.erro) + '</div>' : '') +
+      '<button class="btn lar full" style="margin-top:12px" data-a="simEntrar">Entrar</button></div></div>';
+  }
+  if (!SN.pessoas) return h + '<div class="loading"><div class="spin"></div></div></div>';
+  h += '<div class="card"><h3 style="margin-bottom:8px">Nova volta</h3>';
+  if (SN.msg) h += '<div class="sim-ok">' + SN.msg + '</div>';
+  h += '<div class="seg" style="margin-bottom:10px"><button class="' + (SN.conv ? '' : 'on') + '" data-a="simConv" data-v="0">Pessoa cadastrada</button><button class="' + (SN.conv ? 'on' : '') + '" data-a="simConv" data-v="1">Sem cadastro</button></div>';
+  if (!SN.conv) {
+    if (SN.sel) { var p = SN.pessoas.filter(function (x) { return x.uid === SN.sel; })[0] || {}; h += '<div class="sim-sel"><div><b>' + esc(p.nome) + '</b><span>' + esc((p.ap ? p.ap + ' · ' : '') + (p.area || '')) + '</span></div><button class="lnk" data-a="simSel" data-v="">Trocar</button></div>'; }
+    else h += '<label class="f">Buscar pessoa (nome ou apelido)</label><input class="inp" data-i="simBusca" id="simBusca" autocomplete="off" value="' + esc(SN.busca) + '" placeholder="Digite para buscar"><div id="simRes">' + simResultados() + '</div>';
+  } else h += '<label class="f">Nome da pessoa</label><input class="inp" id="simNome" maxlength="40" autocomplete="off"><label class="f">Área ou empresa (opcional)</label><input class="inp" id="simArea" maxlength="40" autocomplete="off">';
+  h += '<label class="f">Melhor tempo de volta</label><input class="inp sim-tempo" id="simTempo" inputmode="decimal" autocomplete="off" placeholder="1:32.456"><div class="tiny mut" style="margin-top:4px">Minutos:segundos.milésimos. A hora do registro é gravada automaticamente.</div>' +
+    (SN.erro ? '<div class="err">' + esc(SN.erro) + '</div>' : '') +
+    '<button class="btn lar full" style="margin-top:12px" data-a="simRegistrar">Registrar volta</button></div>';
+  var rk = simRanking(SN.voltas);
+  h += '<div class="sec">Ranking (melhor volta por pessoa)</div><div class="card" style="padding:6px 14px">' + (rk.length ? rk.slice(0, 10).map(function (x) {
+    return '<div class="sim-l"><span class="pos p' + x.pos + '">' + x.pos + '</span><div class="nm"><b>' + esc(x.ap || x.nome) + '</b><span>' + esc(x.nome) + ' · às ' + horaCurta(x.melhor.em) + '</span></div><div class="sim-t"><b>' + fmtVolta(x.melhor.tempo) + '</b></div></div>';
+  }).join('') : '<div class="empty">Nenhuma volta ainda.</div>') + '</div>';
+  h += '<div class="sec">Últimos registros</div><div class="card" style="padding:6px 14px">' + (SN.voltas.length ? SN.voltas.slice(0, 15).map(function (v) {
+    return '<div class="sim-l"><div class="nm"><b>' + esc(v.ap || v.nome) + '</b><span>' + horaCurta(v.em) + (v.convidado ? ' · sem cadastro' : '') + '</span></div><div class="sim-t"><b>' + fmtVolta(v.tempo) + '</b></div>' +
+      '<button class="lnk tiny" data-a="simRemover" data-v="' + v.id + '">' + (SN.remover === v.id ? 'Confirmar remoção' : 'Remover') + '</button></div>';
+  }).join('') : '<div class="empty">Nenhum registro.</div>') + '</div>';
+  h += '<p class="tiny mut" style="text-align:center">Errou algum registro? Use "Remover" e registre de novo.</p><button class="btn gh full" data-a="simAtualizar">Atualizar</button></div>';
+  return h;
+}
+function ehAdmLogado() { return !!(S.user && S.me && (ehAdm() || ehMaster())); }
+function simResultados() {
+  var q = Logica.semAcento ? Logica.semAcento(SN.busca.toLowerCase()) : SN.busca.toLowerCase();
+  if (q.length < 2) return '<div class="tiny mut" style="margin-top:6px">Digite pelo menos 2 letras.</div>';
+  var norm = function (s) { s = String(s || '').toLowerCase(); return s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s; };
+  q = norm(SN.busca);
+  var l = SN.pessoas.filter(function (p) { return norm(p.nome).indexOf(q) >= 0 || norm(p.ap).indexOf(q) >= 0; }).slice(0, 8);
+  if (!l.length) return '<div class="tiny mut" style="margin-top:6px">Ninguém encontrado. Se a pessoa não tem cadastro, use "Sem cadastro".</div>';
+  return '<div class="sim-res">' + l.map(function (p) { return '<button data-a="simSel" data-v="' + p.uid + '"><b>' + esc(p.nome) + '</b><span>' + esc((p.ap ? p.ap + ' · ' : '') + (p.area || '')) + '</span></button>'; }).join('') + '</div>';
+}
+setInterval(function () { if (ehTelaNox() && SN.ok && !document.activeElement.matches('input')) simCarregar(); }, 20000);
+window.addEventListener('hashchange', function () { render(true); });
+
+var A_SIM = {
+  simEntrar: function () { SN.pin = ($('#simPin') || {}).value || ''; SN.erro = ''; try { sessionStorage.setItem('simPin', SN.pin); } catch (e) { } B.chamar('simulador', { op: 'entrar', pin: SN.pin }).then(simCarregar).catch(function (e) { SN.erro = msgErro(e); render(true); }); },
+  simConv: function (v) { SN.conv = v === '1'; SN.erro = ''; render(true); },
+  simSel: function (v) { SN.sel = v || null; SN.busca = ''; SN.erro = ''; render(true); },
+  simAtualizar: function () { simCarregar(); },
+  simRegistrar: function () {
+    var ms = lerVolta(($('#simTempo') || {}).value), d = { op: 'registrar', pin: SN.pin, tempo: ms };
+    SN.erro = '';
+    if (!ms) { SN.erro = 'Tempo inválido. Use o formato 1:32.456.'; render(true); return; }
+    if (SN.conv) { d.nome = ($('#simNome') || {}).value || ''; d.area = ($('#simArea') || {}).value || ''; if (d.nome.trim().length < 2) { SN.erro = 'Digite o nome da pessoa.'; render(true); return; } }
+    else { if (!SN.sel) { SN.erro = 'Escolha a pessoa.'; render(true); return; } d.uid = SN.sel; }
+    var nome = SN.conv ? d.nome : (SN.pessoas.filter(function (x) { return x.uid === SN.sel; })[0] || {}).nome;
+    var bt = document.querySelector('[data-a="simRegistrar"]'); if (bt) { bt.disabled = true; bt.textContent = 'Registrando…'; }
+    B.chamar('simulador', d).then(function (r) {
+      SN.msg = '✓ ' + esc(nome) + ': <b>' + fmtVolta(ms) + '</b> registrado às ' + horaCurta(r.em) + '.'; SN.sel = null; SN.busca = ''; SN.conv = false;
+      return simCarregar();
+    }).catch(function (e) { SN.erro = msgErro(e); render(true); });
+  },
+  simRemover: function (v) {
+    if (SN.remover !== v) { SN.remover = v; render(true); return; }
+    SN.remover = null;
+    B.chamar('simulador', { op: 'remover', id: v, pin: SN.pin }).then(function () { SN.msg = 'Registro removido.'; return simCarregar(); }).catch(function (e) { toast(msgErro(e)); });
+  },
+  simRanking: function () {
+    var vs = Object.keys(D.simulador || {}).map(function (k) { return D.simulador[k]; }), rk = simRanking(vs);
+    abrirModal('<h3>' + SIM.titulo + '</h3><p class="tiny mut">' + SIM.sub + ' · melhor volta de cada pessoa</p><div class="sim-lista" style="max-height:60vh;overflow:auto">' + (rk.length ? rk.map(simLinha).join('') : '<div class="empty">Nenhuma volta ainda.</div>') + '</div><div class="mact"><button class="btn lar" data-a="fecharModal">Fechar</button></div>');
+  },
+  simPinSalvar: function () {
+    var p = (($('#fSimPin') || {}).value || '').trim();
+    if (p && !/^\d{4,8}$/.test(p)) { toast('Use de 4 a 8 números.'); return; }
+    B.set('segredos/simulador', { pin: p, atualizadoEm: Date.now() }).then(function () { toast(p ? 'PIN salvo.' : 'PIN removido: operadores sem acesso.'); }).catch(function (e) { toast(msgErro(e)); });
+  },
+  simAbrir: function () { location.hash = '#nox'; SN.tentou = false; SN.ok = false; render(true); },
+  simSairNox: function () { location.hash = ''; render(true); }
+};
+// aba da administração
+function admSimulador() {
+  if (!S.simPinLido) { S.simPinLido = true; B.get('segredos/simulador').then(function (d) { S.simPin = (d && d.pin) || ''; if (S.tab === 'adm') R(); }).catch(function () { }); }
+  var link = location.origin + location.pathname + '#nox';
+  return '<div class="card"><h3>' + SIM.titulo + '</h3><p class="small mut">' + SIM.sub + '. Os operadores da Nox Concept registram as voltas pela tela abaixo, com o PIN. Você, como administrador, entra nela sem PIN.</p>' +
+    '<label class="f">PIN dos operadores (4 a 8 números)</label><div class="row" style="gap:8px"><input class="inp" id="fSimPin" inputmode="numeric" value="' + esc(S.simPin || '') + '" style="flex:1"><button class="btn lar" data-a="simPinSalvar">Salvar</button></div>' +
+    '<label class="f">Link da tela de registro</label><div class="sim-link">' + esc(link) + '</div>' +
+    '<button class="btn lar full" style="margin-top:10px" data-a="simAbrir">Abrir tela de registro</button>' +
+    '<p class="tiny mut" style="margin:10px 0 0">O ranking aparece no Início de todos até ' + new Date(SIM.ate - 1).toLocaleDateString('pt-BR') + '. Para corrigir um tempo, use "Remover" na tela de registro e registre de novo.</p></div>';
+}
+
 /* ================== TRILHA DA CORRIDA ==================
    Música original no estilo dos jogos de corrida 8/16 bits (chiptune), gerada na hora com Web Audio:
    sem arquivo de áudio. Lá menor, ~150 BPM, duas partes (A e B) em loop; acelera um pouco a cada nível. */
@@ -6725,7 +6919,7 @@ var Musica = (function () {
 })();
 
 /* ================== ADMINISTRAÇÃO ================== */
-var ADM_ABAS = [['temporada', 'Temporada'], ['perguntas', 'Perguntas'], ['pessoas', 'Pessoas'], ['areas', 'Áreas'], ['corrida', 'Corrida'], ['qeq', 'Quem é quem'], ['sugestoes', 'Sugestões'], ['termos', 'Termos']];
+var ADM_ABAS = [['temporada', 'Temporada'], ['perguntas', 'Perguntas'], ['pessoas', 'Pessoas'], ['areas', 'Áreas'], ['corrida', 'Corrida'], ['qeq', 'Quem é quem'], ['sugestoes', 'Sugestões'], ['termos', 'Termos'], ['simulador', 'Simulador']];
 function telaAdm() {
   var h = '<div class="row between" style="margin-top:16px"><h2 style="font-size:22px;font-weight:900">Administração</h2>' + (ehMaster() ? '<span class="tag gold">Master</span>' : '<span class="tag nv">Adm</span>') + '</div><div class="chips">';
   ADM_ABAS.forEach(function (a) { h += '<button class="chip' + (S.admTab === a[0] ? ' on' : '') + '" data-a="admTab" data-v="' + a[0] + '">' + a[1] + '</button>'; });
@@ -6739,6 +6933,7 @@ function telaAdm() {
   else if (t === 'qeq') h += admQeq();
   else if (t === 'sugestoes') h += admSugestoes();
   else if (t === 'termos') h += admTermos();
+  else if (t === 'simulador') h += admSimulador();
   return h;
 }
 
@@ -7497,6 +7692,7 @@ Object.keys(A_PLACA).forEach(function (k) { A[k] = A_PLACA[k]; });
 Object.keys(A_SUPER).forEach(function (k) { A[k] = A_SUPER[k]; });
 Object.keys(A_PRIV).forEach(function (k) { A[k] = A_PRIV[k]; });
 A.termosFiltro = function (v) { S.termosFiltro = v; R(); };
+Object.keys(A_SIM).forEach(function (k) { A[k] = A_SIM[k]; });
 Object.keys(A_GAR).forEach(function (k) { A[k] = A_GAR[k]; });
 Object.keys(A_DUELO).forEach(function (k) { A[k] = A_DUELO[k]; });
 // foto obrigatória para jogar: o objetivo é interação, todo mundo precisa ser reconhecível no ranking e nas mesas
@@ -7524,6 +7720,7 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('input', function (e) {
   var i = e.target.getAttribute && e.target.getAttribute('data-i');
+  if (i === 'simBusca') { SN.busca = e.target.value; var rs = $('#simRes'); if (rs) rs.innerHTML = simResultados(); return; }
   if (i === 'pergBusca') {
     S.pergBusca = e.target.value;
     clearTimeout(S._tb);

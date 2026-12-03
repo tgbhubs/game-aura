@@ -10,7 +10,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-12-03b';
+var BUILD = '2026-12-03c';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -229,8 +229,8 @@ function criarDemo() {
   function rodadaCom(id) { var r = lerDoc('rodadas/' + id); if (r) r.id = id; return r; }
   function tentativas(rid, uid) { var t = []; for (var n = 1; n <= 3; n++) t.push(lerDoc('corrida/' + rid + '_' + uid + '_' + n)); return t; }
   function demoFuncao(nome, d) {
-    if (!usuario) Logica.erro('Faça login.');
-    var uid = usuario.uid, now = Date.now(), jog = lerDoc('jogadores/' + uid), r;
+    if (!usuario && nome !== 'simulador') Logica.erro('Faça login.');
+    var uid = usuario ? usuario.uid : '', now = Date.now(), jog = uid ? lerDoc('jogadores/' + uid) : null, r;
     if (nome === 'iniciarQuiz' || nome === 'responderQuiz') {
       var rod = rodadaCom(d.rodadaId);
       var ctx = { now: now, uid: uid, jog: jog, rodada: rod, gab: lerDoc('gabarito/' + d.rodadaId), quiz: lerDoc('quiz/' + d.rodadaId + '_' + uid), idx: d.idx, alt: d.alt };
@@ -270,6 +270,26 @@ function criarDemo() {
     }
     if (nome === 'placa') return demoPlaca(uid, jog, d, now);
     if (nome === 'superAura') return demoSuper(uid, jog, d, now);
+    if (nome === 'simulador') {
+      var pinOk = (col('segredos').simulador || {}).pin, admOk = jog && (jog.papel === 'adm' || (col('config').geral || {}).masterUid === uid);
+      if (!admOk && !(pinOk && String(d.pin || '').trim() === String(pinOk))) Logica.erro('PIN inválido.');
+      if (d.op === 'entrar') return { ok: true, adm: !!admOk };
+      if (d.op === 'lista') {
+        var js = col('jogadores'), ar = col('areas');
+        return { pessoas: Object.keys(js).filter(function (k) { return js[k].status === 'ativo'; }).map(function (k) { return { uid: k, nome: js[k].nome || '', ap: js[k].apelido || '', area: (ar[js[k].areaId] || {}).nome || '' }; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); }),
+          voltas: Object.keys(col('simulador')).map(function (k) { var v = clone(col('simulador')[k]); v.id = k; return v; }).sort(function (a, b) { return b.em - a.em; }) };
+      }
+      if (d.op === 'registrar') {
+        if (!(d.tempo >= 40000 && d.tempo <= 300000)) Logica.erro('Tempo fora do esperado (entre 0:40 e 5:00).');
+        var reg;
+        if (d.uid) { var jj = lerDoc('jogadores/' + d.uid); reg = { uid: d.uid, nome: jj.nome || '', ap: jj.apelido || '', area: (col('areas')[jj.areaId] || {}).nome || '', convidado: false }; }
+        else reg = { uid: '', nome: String(d.nome || '').trim(), ap: '', area: String(d.area || '').trim(), convidado: true };
+        reg.tempo = Math.round(d.tempo); reg.em = now; reg.por = admOk ? 'adm:' + uid : 'operador'; reg.evento = 'festa2026';
+        var sid = 'V' + now.toString(36) + Math.floor(Math.random() * 1e4); col('simulador')[sid] = reg; salvar(); notificar('simulador');
+        return { id: sid, em: now };
+      }
+      if (d.op === 'remover') { delete col('simulador')[d.id]; salvar(); notificar('simulador'); return { ok: true }; }
+    }
     if (nome === 'aceitarTermos') {
       if (d.versao !== Privacidade.VERSAO) Logica.erro('Os termos foram atualizados. Recarregue a página.');
       if (!jog) Logica.erro('Complete seu cadastro primeiro.');

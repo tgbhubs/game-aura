@@ -7,7 +7,7 @@
   // coleções cujo documento é da pessoa (id = uid, ou id contém o uid): apagadas inteiras
   PV.APAGAR_POR_ID = ['jogadores', 'garagens', 'carteira', 'treinos', 'quiz', 'corrida', 'maos', 'sugestoes'];
   // coleções com registros compartilhados com outras pessoas: o uid vira um código anônimo e o nome some
-  PV.ANONIMIZAR = ['placar', 'mesas', 'montes', 'placaPartidas', 'duelos', 'transacoes', 'estoque', 'anuncios', 'areas'];
+  PV.ANONIMIZAR = ['simulador', 'placar', 'mesas', 'montes', 'placaPartidas', 'duelos', 'transacoes', 'estoque', 'anuncios', 'areas'];
   var NOMES = ['ap', 'nm', 'apelido', 'nome'];
 
   // troca o uid pelo código anônimo em valores e chaves; apaga nome, foto e e-mail onde a pessoa aparece

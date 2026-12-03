@@ -218,6 +218,55 @@ exports.placa = onCall((req) => {
   });
 });
 
+/* ================== DESAFIO DO SIMULADOR (festa de fim de ano) ==================
+   Prestadores (Nox Concept) registram a melhor volta de cada pessoa em Interlagos, com um PIN definido pela administração.
+   Administradores também podem registrar sem PIN. O ranking (melhor volta por pessoa) aparece no Início. */
+const SIM_MIN = 40000, SIM_MAX = 300000;
+async function simAutorizado(req, d) {
+  if (req.auth && req.auth.uid) {
+    const [cfg, eu] = await Promise.all([db.doc('config/geral').get(), db.doc('jogadores/' + req.auth.uid).get()]);
+    const c = dados(cfg) || {}, e = dados(eu) || {};
+    if (c.masterUid === req.auth.uid || (e.status === 'ativo' && e.papel === 'adm')) return 'adm:' + req.auth.uid;
+  }
+  const s = dados(await db.doc('segredos/simulador').get());
+  if (s && s.pin && typeof d.pin === 'string' && d.pin.trim() === String(s.pin)) return 'operador';
+  throw new HttpsError('permission-denied', 'PIN inválido.');
+}
+exports.simulador = onCall(async (req) => {
+  const d = req.data || {}, op = String(d.op || '');
+  const quem = await simAutorizado(req, d);
+  if (op === 'entrar') return { ok: true, adm: quem !== 'operador' };
+  if (op === 'lista') {
+    const [js, ar, vs] = await Promise.all([db.collection('jogadores').get(), db.collection('areas').get(), db.collection('simulador').get()]);
+    const areas = {}; ar.docs.forEach((x) => { areas[x.id] = (x.data() || {}).nome || ''; });
+    const pessoas = js.docs.map((x) => ({ uid: x.id, j: x.data() })).filter((x) => x.j.status === 'ativo')
+      .map((x) => ({ uid: x.uid, nome: x.j.nome || '', ap: x.j.apelido || '', area: areas[x.j.areaId] || '' }))
+      .sort((a, b) => (a.nome || a.ap).localeCompare(b.nome || b.ap));
+    const voltas = vs.docs.map((x) => Object.assign({ id: x.id }, x.data())).sort((a, b) => b.em - a.em);
+    return { pessoas, voltas };
+  }
+  if (op === 'registrar') {
+    const tempo = Math.round(Number(d.tempo));
+    if (!(tempo >= SIM_MIN && tempo <= SIM_MAX)) throw new HttpsError('invalid-argument', 'Tempo fora do esperado (entre 0:40 e 5:00).');
+    let reg;
+    if (d.uid) {
+      const j = dados(await db.doc('jogadores/' + texto(d.uid, 'uid')).get());
+      if (!j || j.status !== 'ativo') throw new HttpsError('not-found', 'Pessoa não encontrada.');
+      const ar = j.areaId ? dados(await db.doc('areas/' + j.areaId).get()) : null;
+      reg = { uid: d.uid, nome: j.nome || '', ap: j.apelido || '', area: (ar && ar.nome) || '', convidado: false };
+    } else {
+      const nome = String(d.nome || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (nome.length < 2) throw new HttpsError('invalid-argument', 'Escolha a pessoa ou digite o nome.');
+      reg = { uid: '', nome, ap: '', area: String(d.area || '').trim().slice(0, 40), convidado: true };
+    }
+    reg.tempo = tempo; reg.em = Date.now(); reg.por = quem; reg.evento = 'festa2026';
+    const ref = await db.collection('simulador').add(reg);
+    return { id: ref.id, em: reg.em };
+  }
+  if (op === 'remover') { await db.doc('simulador/' + texto(d.id, 'id')).delete(); return { ok: true }; }
+  throw new HttpsError('invalid-argument', 'Ação desconhecida.');
+});
+
 /* ================== PRIVACIDADE: aceite dos termos e exclusão da conta ================== */
 const PV = require('./privacidade');
 exports.aceitarTermos = onCall(async (req) => {

@@ -31,6 +31,7 @@ function bannerDemo() {
 }
 function tela() {
   if (!DEMO && !FB_OK) return telaErroConexao();
+  if (ehTelaNox()) return telaNox();
   if (!D.configOk) return carregando('Carregando…');
   if (!S.user) return telaAuth();
   if (!S.meOk) return carregando('Carregando seu cadastro…');
@@ -178,6 +179,7 @@ function cartoesJogo(detalhado) {
 function telaInicio() {
   var h = avisoVezPlaca() + avisoDuelo();
   if (S.me && !S.me.foto) h += '<div class="card gmulta" style="margin-top:14px"><b>📷 Falta sua foto</b><p class="small" style="margin:4px 0 8px">Para jogar, coloque uma foto: ela aparece no ranking, nas mesas e nas conquistas. É assim que o time se conhece.</p><label class="btn lar sm" style="margin:0">Escolher foto<input type="file" accept="image/*" data-c="foto" style="display:none"></label></div>';
+  h += cartaoSimuladorInicio();
   h += heroRodada();
   h += cartoesJogo(false);
   h += cartaoPlacaInicio();
