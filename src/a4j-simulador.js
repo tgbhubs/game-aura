@@ -32,7 +32,10 @@ function simAtivo() { return Date.now() < SIM.ate; }
 function cartaoSimuladorInicio() {
   if (!simAtivo()) return '';
   if (!S.subSim) S.subSim = B.ouvirCol('simulador', null, function (m) { D.simulador = m; if (S.tab === 'inicio') R(); });
-  var vs = D.simulador ? Object.keys(D.simulador).map(function (k) { return D.simulador[k]; }) : null;
+  var st = simStatus();
+  if (st === 'oculto') return '';
+  var vs = D.simulador ? Object.keys(D.simulador).filter(function (k) { return k !== '_evento'; }).map(function (k) { return D.simulador[k]; }) : null;
+  if (st === 'encerrado') return simResultadoFinal(vs);
   var h = '<div class="sec">🏁 Evento ao vivo</div><div class="card sim-card"><div class="sim-top"><div><b>' + SIM.titulo + '</b><span>' + SIM.sub + '</span></div><span class="sim-live">AO VIVO</span></div>' +
     '<p class="small sim-desc">Na festa de fim de ano da ConectCar tem simulador de corrida! Pilote o <b>Stock Car icarros 2023</b> no Automobilista 2 e faça sua melhor volta em <b>Interlagos</b>, todos com o mesmo acerto do carro. A equipe da Nox Concept registra seu tempo aqui no app, e vale a melhor volta de cada pessoa.</p>' +
     '<div class="sim-premio">🏆 <span>Os <b>3 melhores tempos</b> ganham brindes!</span></div>';
@@ -46,6 +49,15 @@ function cartaoSimuladorInicio() {
   }
   return h + '</div>';
 }
+function simStatus() { return ((D.simulador || {})._evento || {}).status || 'aovivo'; }
+function simResultadoFinal(vs) {
+  var rk = vs ? simRanking(vs) : [], eu = S.user && rk.filter(function (x) { return x.uid === S.user.uid; })[0];
+  var h = '<div class="sec">🏁 Evento encerrado</div><div class="card sim-card fim"><div class="sim-top"><div><b>' + SIM.titulo + ' · resultado final</b><span>' + SIM.sub + '</span></div><span class="sim-fim">ENCERRADO</span></div>';
+  if (!rk.length) return h + '<p class="small mut">Nenhuma volta registrada.</p></div>';
+  h += '<p class="small sim-desc">Obrigado a todos que aceleraram em Interlagos! Os 3 melhores tempos ganham brindes. 🏆</p><div class="sim-lista">' + rk.slice(0, 3).map(simLinha).join('') + '</div>';
+  if (eu && eu.pos > 3) h += '<div class="sim-lista eu">' + simLinha(eu) + '</div>';
+  return h + '<div class="row between" style="margin-top:8px"><span class="tiny mut">' + rk.length + ' pilotos · ' + vs.length + ' voltas</span><button class="lnk small" data-a="simRanking">Ranking completo</button></div></div>';
+}
 function simLinha(x) {
   var j = x.uid && D.jogadores ? D.jogadores[x.uid] : null, eu = S.user && x.uid === S.user.uid;
   return '<div class="sim-l' + (eu ? ' eu' : '') + '"><span class="pos p' + x.pos + '">' + x.pos + '</span>' + (j ? avatar(j, x.uid, 'sm') : '<span class="av sm" style="background:#7A849E">' + esc((x.nome || '?').charAt(0).toUpperCase()) + '</span>') +
@@ -58,7 +70,7 @@ var SN = { pin: '', ok: false, pessoas: null, voltas: [], busca: '', sel: null, 
 try { SN.pin = sessionStorage.getItem('simPin') || ''; } catch (e) { }
 function ehTelaNox() { return location.hash === '#nox'; }
 function simCarregar() {
-  return B.chamar('simulador', { op: 'lista', pin: SN.pin }).then(function (r) { SN.pessoas = r.pessoas; SN.voltas = r.voltas; SN.ok = true; render(true); })
+  return B.chamar('simulador', { op: 'lista', pin: SN.pin }).then(function (r) { SN.pessoas = r.pessoas; SN.voltas = r.voltas; SN.status = r.status || 'aovivo'; SN.ok = true; render(true); })
     .catch(function (e) { SN.erro = msgErro(e); SN.ok = false; render(true); });
 }
 function telaNox() {
@@ -70,6 +82,12 @@ function telaNox() {
       '<button class="btn lar full" style="margin-top:12px" data-a="simEntrar">Entrar</button></div></div>';
   }
   if (!SN.pessoas) return h + '<div class="loading"><div class="spin"></div></div></div>';
+  if (SN.status !== 'aovivo' && !ehAdmLogado()) {
+    var rkf = simRanking(SN.voltas);
+    return h + '<div class="card"><h3>Evento encerrado 🏁</h3><p class="small mut">A organização encerrou o desafio. Não é mais possível registrar voltas. Obrigado pelo trabalho!</p></div><div class="sec">Resultado final</div><div class="card" style="padding:6px 14px">' +
+      rkf.slice(0, 10).map(function (x) { return '<div class="sim-l"><span class="pos p' + x.pos + '">' + x.pos + '</span><div class="nm"><b>' + esc(x.ap || x.nome) + '</b><span>' + esc(x.nome) + '</span></div><div class="sim-t"><b>' + fmtVolta(x.melhor.tempo) + '</b></div></div>'; }).join('') + '</div></div>';
+  }
+  if (SN.status !== 'aovivo') h += '<div class="paviso" style="margin-bottom:12px">O evento está encerrado. Como administrador, você ainda pode corrigir registros.</div>';
   h += '<div class="card"><h3 style="margin-bottom:8px">Nova volta</h3>';
   if (SN.msg) h += '<div class="sim-ok">' + SN.msg + '</div>';
   h += '<div class="seg" style="margin-bottom:10px"><button class="' + (SN.conv ? '' : 'on') + '" data-a="simConv" data-v="0">Pessoa cadastrada</button><button class="' + (SN.conv ? 'on' : '') + '" data-a="simConv" data-v="1">Sem cadastro</button></div>';
@@ -165,13 +183,17 @@ var A_SIM = {
     B.chamar('simulador', { op: 'remover', id: v, pin: SN.pin }).then(function () { SN.msg = 'Registro removido.'; return simCarregar(); }).catch(function (e) { toast(msgErro(e)); });
   },
   simRanking: function () {
-    var vs = Object.keys(D.simulador || {}).map(function (k) { return D.simulador[k]; }), rk = simRanking(vs);
+    var vs = Object.keys(D.simulador || {}).filter(function (k) { return k !== '_evento'; }).map(function (k) { return D.simulador[k]; }), rk = simRanking(vs);
     abrirModal('<h3>' + SIM.titulo + '</h3><p class="tiny mut">' + SIM.sub + ' · melhor volta de cada pessoa · 🏆 os 3 primeiros ganham brindes</p><div class="sim-lista" style="max-height:60vh;overflow:auto">' + (rk.length ? rk.map(simLinha).join('') : '<div class="empty">Nenhuma volta ainda.</div>') + '</div><div class="mact"><button class="btn lar" data-a="fecharModal">Fechar</button></div>');
   },
   simPinSalvar: function () {
     var p = (($('#fSimPin') || {}).value || '').trim();
     if (p && !/^\d{4,8}$/.test(p)) { toast('Use de 4 a 8 números.'); return; }
     B.set('segredos/simulador', { pin: p, atualizadoEm: Date.now() }).then(function () { toast(p ? 'PIN salvo.' : 'PIN removido: operadores sem acesso.'); }).catch(function (e) { toast(msgErro(e)); });
+  },
+  simStatus: function (v) {
+    var txt = { encerrado: ['Encerrar o evento?', 'Os operadores não poderão mais registrar voltas e o Início passa a mostrar o resultado final.', 'Encerrar'], aovivo: ['Reabrir o evento?', 'O ranking volta a ficar ao vivo e os operadores podem registrar voltas de novo.', 'Reabrir'], oculto: ['Tirar do Início?', 'O cartão do simulador deixa de aparecer para todos.', 'Tirar do Início'] }[v];
+    abrirConfirma(txt[0], txt[1], txt[2], function () { B.chamar('simulador', { op: 'status', status: v }).then(function () { toast('Pronto.'); }).catch(function (e) { toast(msgErro(e)); }); }, v === 'encerrado');
   },
   simAbrir: function () { location.hash = '#nox'; SN.tentou = false; SN.ok = false; render(true); },
   simSairNox: function () { location.hash = ''; render(true); }
@@ -180,7 +202,13 @@ var A_SIM = {
 function admSimulador() {
   if (!S.simPinLido) { S.simPinLido = true; B.get('segredos/simulador').then(function (d) { S.simPin = (d && d.pin) || ''; if (S.tab === 'adm') R(); }).catch(function () { }); }
   var link = location.origin + location.pathname + '#nox';
-  return '<div class="card"><h3>' + SIM.titulo + '</h3><p class="small mut">' + SIM.sub + '. Os operadores da Nox Concept registram as voltas pela tela abaixo, com o PIN. Você, como administrador, entra nela sem PIN.</p>' +
+  var st = simStatus(), nomes = { aovivo: '🔴 Ao vivo', encerrado: '🏁 Encerrado (resultado final no Início)', oculto: 'Fora do Início' };
+  if (!S.subSim) S.subSim = B.ouvirCol('simulador', null, function (m) { D.simulador = m; if (S.tab === 'adm' || S.tab === 'inicio') R(); });
+  var ctrl = '<div class="card"><b>Situação do evento</b><div class="small" style="margin:4px 0 10px">' + nomes[st] + '</div><div class="row" style="gap:8px;flex-wrap:wrap">' +
+    (st === 'aovivo' ? '<button class="btn priv-del" data-a="simStatus" data-v="encerrado">Encerrar evento</button>' : '<button class="btn gh" data-a="simStatus" data-v="aovivo">Reabrir ao vivo</button>') +
+    (st !== 'oculto' ? '<button class="btn gh" data-a="simStatus" data-v="oculto">Tirar do Início</button>' : '<button class="btn gh" data-a="simStatus" data-v="encerrado">Mostrar resultado no Início</button>') + '</div>' +
+    '<p class="tiny mut" style="margin:10px 0 0">Ao encerrar, os operadores não registram mais voltas e o Início mostra o pódio final. "Tirar do Início" esconde o cartão para todos.</p></div>';
+  return ctrl + '<div class="card"><h3>' + SIM.titulo + '</h3><p class="small mut">' + SIM.sub + '. Os operadores da Nox Concept registram as voltas pela tela abaixo, com o PIN. Você, como administrador, entra nela sem PIN.</p>' +
     '<label class="f">PIN dos operadores (4 a 8 números)</label><div class="row" style="gap:8px"><input class="inp" id="fSimPin" inputmode="numeric" value="' + esc(S.simPin || '') + '" style="flex:1"><button class="btn lar" data-a="simPinSalvar">Salvar</button></div>' +
     '<label class="f">Link da tela de registro</label><div class="sim-link">' + esc(link) + '</div>' +
     '<button class="btn lar full" style="margin-top:10px" data-a="simAbrir">Abrir tela de registro</button>' +

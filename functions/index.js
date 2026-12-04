@@ -236,14 +236,25 @@ exports.simulador = onCall(async (req) => {
   const d = req.data || {}, op = String(d.op || '');
   const quem = await simAutorizado(req, d);
   if (op === 'entrar') return { ok: true, adm: quem !== 'operador' };
+  // situação do evento (só administração): aovivo | encerrado (mostra o resultado final) | oculto (sai do Início)
+  if (op === 'status') {
+    if (quem === 'operador') throw new HttpsError('permission-denied', 'Só a administração pode encerrar ou reabrir o evento.');
+    const st = String(d.status || '');
+    if (['aovivo', 'encerrado', 'oculto'].indexOf(st) < 0) throw new HttpsError('invalid-argument', 'Situação inválida.');
+    await db.doc('simulador/_evento').set({ status: st, em: Date.now(), por: quem });
+    return { ok: true };
+  }
+  const evSnap = dados(await db.doc('simulador/_evento').get()) || {};
+  const encerrado = evSnap.status === 'encerrado' || evSnap.status === 'oculto';
+  if (encerrado && ['registrar', 'remover', 'vincular'].indexOf(op) >= 0 && quem === 'operador') throw new HttpsError('failed-precondition', 'O evento foi encerrado. Não é possível registrar ou alterar voltas.');
   if (op === 'lista') {
     const [js, ar, vs] = await Promise.all([db.collection('jogadores').get(), db.collection('areas').get(), db.collection('simulador').get()]);
     const areas = {}; ar.docs.forEach((x) => { areas[x.id] = (x.data() || {}).nome || ''; });
     const pessoas = js.docs.map((x) => ({ uid: x.id, j: x.data() })).filter((x) => x.j.status === 'ativo')
       .map((x) => ({ uid: x.uid, nome: x.j.nome || '', ap: x.j.apelido || '', area: areas[x.j.areaId] || '' }))
       .sort((a, b) => (a.nome || a.ap).localeCompare(b.nome || b.ap));
-    const voltas = vs.docs.map((x) => Object.assign({ id: x.id }, x.data())).sort((a, b) => b.em - a.em);
-    return { pessoas, voltas };
+    const voltas = vs.docs.filter((x) => x.id !== '_evento').map((x) => Object.assign({ id: x.id }, x.data())).sort((a, b) => b.em - a.em);
+    return { pessoas, voltas, status: evSnap.status || 'aovivo' };
   }
   if (op === 'registrar') {
     const tempo = Math.round(Number(d.tempo));

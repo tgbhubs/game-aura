@@ -10,7 +10,7 @@ var FIREBASE_CONFIG = {
   appId: "1:545618885083:web:d3449c6a14ab3be72b0ffe"
 };
 var REGIAO = 'southamerica-east1';
-var BUILD = '2026-12-03e';
+var BUILD = '2026-12-04a';
 var DEMO = !FIREBASE_CONFIG.apiKey;
 var FB_OK = typeof firebase !== 'undefined';
 var DIA = 86400000;
@@ -274,10 +274,13 @@ function criarDemo() {
       var pinOk = (col('segredos').simulador || {}).pin, admOk = jog && (jog.papel === 'adm' || (col('config').geral || {}).masterUid === uid);
       if (!admOk && !(pinOk && String(d.pin || '').trim() === String(pinOk))) Logica.erro('PIN inválido.');
       if (d.op === 'entrar') return { ok: true, adm: !!admOk };
+      if (d.op === 'status') { if (!admOk) Logica.erro('Só a administração pode encerrar ou reabrir o evento.'); col('simulador')._evento = { status: d.status, em: now }; salvar(); notificar('simulador'); return { ok: true }; }
+      var evd = col('simulador')._evento || {};
+      if (!admOk && (evd.status === 'encerrado' || evd.status === 'oculto') && ['registrar', 'remover', 'vincular'].indexOf(d.op) >= 0) Logica.erro('O evento foi encerrado. Não é possível registrar ou alterar voltas.');
       if (d.op === 'lista') {
         var js = col('jogadores'), ar = col('areas');
         return { pessoas: Object.keys(js).filter(function (k) { return js[k].status === 'ativo'; }).map(function (k) { return { uid: k, nome: js[k].nome || '', ap: js[k].apelido || '', area: (ar[js[k].areaId] || {}).nome || '' }; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); }),
-          voltas: Object.keys(col('simulador')).map(function (k) { var v = clone(col('simulador')[k]); v.id = k; return v; }).sort(function (a, b) { return b.em - a.em; }) };
+          voltas: Object.keys(col('simulador')).filter(function (k) { return k !== '_evento'; }).map(function (k) { var v = clone(col('simulador')[k]); v.id = k; return v; }).sort(function (a, b) { return b.em - a.em; }), status: (col('simulador')._evento || {}).status || 'aovivo' };
       }
       if (d.op === 'registrar') {
         if (!(d.tempo >= 40000 && d.tempo <= 300000)) Logica.erro('Tempo fora do esperado (entre 0:40 e 5:00).');
