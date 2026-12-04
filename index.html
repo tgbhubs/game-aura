@@ -6642,7 +6642,7 @@ function simResultadoFinal(vs) {
   if (!rk.length) return h + '<p class="small mut">Nenhuma volta registrada.</p></div>';
   h += '<p class="small sim-desc">Obrigado a todos que aceleraram em Interlagos! Os 3 melhores tempos ganham brindes. 🏆</p><div class="sim-lista">' + rk.slice(0, 3).map(simLinha).join('') + '</div>';
   if (eu && eu.pos > 3) h += '<div class="sim-lista eu">' + simLinha(eu) + '</div>';
-  return h + '<div class="row between" style="margin-top:8px"><span class="tiny mut">' + rk.length + ' pilotos · ' + vs.length + ' voltas</span><button class="lnk small" data-a="simRanking">Ranking completo</button></div></div>';
+  return h + '<div class="row between" style="margin-top:8px"><span class="tiny mut">' + rk.length + ' piloto' + (rk.length > 1 ? 's' : '') + ' · ' + vs.length + ' volta' + (vs.length > 1 ? 's' : '') + '</span><button class="lnk small" data-a="simRanking">Ranking completo</button></div></div>';
 }
 function simLinha(x) {
   var j = x.uid && D.jogadores ? D.jogadores[x.uid] : null, eu = S.user && x.uid === S.user.uid;
