@@ -76,9 +76,46 @@ function abrirSuper(mid) {
 }
 function fecharSuper(semRender) {
   if (!SP) return;
-  limpar(SP.unsub); clearInterval(SP.relogio); clearTimeout(SP.tRobo); SP = null;
+  fecharShow(); limpar(SP.unsub); clearInterval(SP.relogio); clearTimeout(SP.tRobo); SP = null;
   var o = $('#ov'); o.className = ''; o.innerHTML = ''; document.body.style.overflow = '';
   if (!semRender) R();
+}
+/* revelação da rodada: quem escolheu, qual atributo, as cartas, quem levou e de quem é a próxima vez.
+   Fica num elemento próprio (fora do #ov) para a animação não reiniciar quando a mesa é redesenhada. */
+var SA_SHOW_MS = 4800;
+function mostrarRodada(m) {
+  fecharShow();
+  var rv = m.rev, me = S.user.uid, a = SuperAura.ATR[rv.atr];
+  var jDe = function (u) { return m.jogadores.filter(function (x) { return x.uid === u; })[0] || {}; };
+  var nomeDe = function (u) { return u === me ? 'Você' : nomeJ(jDe(u)); };
+  var nCartas = rv.ordem.length, res, cls;
+  if (rv.venc) {
+    res = (rv.regra === 'super' ? '★ SUPER AURA! ' : rv.regra === 'superA' ? 'Uma carta A derrubou o Super Aura! ' : '') + (rv.venc === me ? 'Você venceu a rodada!' : esc(nomeDe(rv.venc)) + ' venceu a rodada');
+    cls = rv.venc === me ? 'ganhei' : 'perdi';
+  } else { res = 'Empate! As cartas vão para o monte'; cls = 'empate'; }
+  var prox = m.status === 'fim' ? '<b>Fim de partida!</b>' : 'Próxima vez: ' + (m.uids[m.vez] === me ? '<b class="eu">VOCÊ escolhe</b>' : '<b>' + esc(nomeDe(m.uids[m.vez])) + '</b>');
+  var quem = rv.por === me ? 'Você' : esc(nomeDe(rv.por));
+  var el = document.createElement('div');
+  el.className = 'sa-show ' + cls;
+  el.setAttribute('data-a', 'superFecharShow');
+  el.innerHTML = '<div class="sa-sh-in">' +
+    '<div class="sa-sh1">' + avJ(jDe(rv.por), 'sm') + '<span>' + (rv.auto ? 'Tempo esgotado: o jogo escolheu por <b>' + quem + '</b>' : '<b>' + quem + '</b> escolheu') + '</span></div>' +
+    '<div class="sa-sh-atr">' + a.e + ' ' + a.nome + '<small>' + (a.menor ? 'O MENOR VENCE' : 'O MAIOR VENCE') + '</small></div>' +
+    '<div class="sa-sh-cards">' + rv.ordem.map(function (u, i) {
+      var c = rv.venc === u ? 'ganhou' : (rv.empate || []).indexOf(u) >= 0 ? 'empatou' : 'perdeu';
+      return '<div class="sa-shc ' + c + '" style="--i:' + i + '">' + saMini(rv.cartas[u], rv.atr) + '<span>' + esc(nomeDe(u)) + '</span>' + (c === 'ganhou' ? '<i>👑</i>' : '') + '</div>';
+    }).join('') + '</div>' +
+    '<div class="sa-sh-res">' + res + (rv.venc ? '<small>' + (rv.venc === me ? 'Você leva' : 'Leva') + ' as ' + nCartas + ' cartas da mesa' + (rv.levouMonte ? ' + ' + rv.levouMonte + ' do monte' : '') + '</small>' : '<small>Quem vencer a próxima rodada leva tudo</small>') + '</div>' +
+    '<div class="sa-sh-prox">' + prox + '</div><div class="sa-sh-tap">toque para continuar</div></div>';
+  document.body.appendChild(el);
+  SP.show = el;
+  SP.tShow = setTimeout(fecharShow, SA_SHOW_MS);
+}
+function fecharShow() {
+  if (!SP) return;
+  clearTimeout(SP.tShow);
+  if (SP.show && SP.show.parentNode) SP.show.parentNode.removeChild(SP.show);
+  SP.show = null;
 }
 function superEventos(antes, m) {
   if (!m) return;
@@ -90,9 +127,10 @@ function superEventos(antes, m) {
     else if (m.rev.empate && m.rev.empate.length) som('compra');
     else som('jogar');
     if (m.rev.venc === me || m.rev.regra === 'super') try { navigator.vibrate && navigator.vibrate(50); } catch (e) { }
+    mostrarRodada(m);
   }
   var vez = m.status === 'jogando' && m.uids[m.vez] === me;
-  if (vez && !SP.vezAntes && antes) setTimeout(function () { som('vez'); }, 900);
+  if (vez && !SP.vezAntes && antes) setTimeout(function () { som('vez'); }, SP.novaRev ? SA_SHOW_MS - 600 : 300);
   SP.vezAntes = vez;
 }
 // robô na vez, ou alguém que estourou o tempo de escolha: quem está na mesa pede ao servidor
@@ -165,7 +203,7 @@ function mesaSuper(m, me) {
   var h = '<div class="pops">';
   m.jogadores.forEach(function (j, idx) {
     var n = (m.nCartas || {})[j.uid] || 0;
-    h += '<div class="pop' + (idx === m.vez && m.status === 'jogando' ? ' vez' : '') + (n ? '' : ' fora') + '">' + avJ(j, 'sm') + '<b>' + (j.uid === me ? 'Você' : esc(nomeJ(j))) + '</b><span class="pnc">' + (n ? n + ' carta' + (n === 1 ? '' : 's') : 'sem cartas') + '</span></div>';
+    h += '<div class="pop' + (idx === m.vez && m.status === 'jogando' ? ' vez' : '') + (n ? '' : ' fora') + '">' + avJ(j, 'sm') + '<b>' + (j.uid === me ? 'Você' : esc(nomeJ(j))) + '</b><span class="pnc">' + (n ? n + ' carta' + (n === 1 ? '' : 's') : 'sem cartas') + '</span>' + (idx === m.vez && m.status === 'jogando' ? '<span class="sa-esc">🎯 escolhe</span>' : '') + '</div>';
   });
   h += '</div>';
   // última rodada
@@ -189,9 +227,13 @@ function mesaSuper(m, me) {
   if (eu < 0) return h + '<div class="paviso">Você não está nesta mesa.</div>';
   // minha carta
   var limite = (m.ultimaJogadaEm || 0) + SuperAura.VEZ_MS;
-  var status = !SP.carta ? 'Você ficou sem cartas. Acompanhe até o fim.' : minhaVez ? 'Sua vez: toque no atributo mais forte' : 'Vez de ' + esc(nomeJ(vezJ)) + ' escolher';
-  h += '<div class="pminha sa-minha' + (minhaVez ? ' vez' : '') + '"><div class="row between" style="gap:8px"><span class="pstat">' + status + '</span>' +
-    (m.status === 'jogando' && SP.carta ? '<span class="sa-vez" data-ate="' + limite + '" data-fmt="s">' + Math.max(0, Math.ceil((limite - Date.now()) / 1000)) + 's</span>' : '') + '</div>';
+  var seg = '<b class="sa-vez" data-ate="' + limite + '" data-fmt="s">' + Math.max(0, Math.ceil((limite - Date.now()) / 1000)) + 's</b>';
+  h += '<div class="pminha sa-minha' + (minhaVez ? ' vez' : '') + '">';
+  if (m.status === 'jogando') {
+    if (minhaVez) h += '<div class="sa-vezbar eu"><span class="sa-vb-ic">⭐</span><span class="sa-vb-t"><b>SUA VEZ!</b><span>Toque no atributo mais forte da sua carta</span></span>' + seg + '</div>';
+    else h += '<div class="sa-vezbar">' + avJ(vezJ, 'sm') + '<span class="sa-vb-t"><b>Vez de ' + esc(nomeJ(vezJ)) + '</b><span>' + (vezJ.bot ? 'O robô está escolhendo o atributo…' : 'Escolhendo o atributo… espere a sua vez') + '</span></span>' + seg + '</div>';
+    if (!SP.carta) h += '<div class="pstat" style="margin-top:6px">Você ficou sem cartas. Acompanhe até o fim.</div>';
+  }
   if (SP.carta) h += '<div class="sa-pilha">' + saCarta(SP.carta, { jogar: minhaVez }) + '</div>';
   h += '</div>';
   if (SP.menu) h += '<div class="pfolha" role="dialog" aria-label="Menu da mesa"><div class="pfolha-in"><b>Mesa</b>' +
@@ -235,6 +277,7 @@ var A_SUPER = {
   superAbrir: function (v) { abrirSuper(v); },
   superIr: function () { S.tab = 'jogar'; S.manterScroll = false; R(); setTimeout(function () { var x = $('#sec-super'); if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }, 60); },
   superFechar: function () { fecharSuper(); },
+  superFecharShow: function () { fecharShow(); },
   superSair: function () { superChamar('sair').then(function () { fecharSuper(); }); },
   superIniciar: function () { superChamar('iniciar'); },
   superRobos: function () { superChamar('robos'); },

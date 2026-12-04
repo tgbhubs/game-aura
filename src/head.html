@@ -211,6 +211,47 @@ table.t td.n,table.t th.n{text-align:right}
 .empty{text-align:center;color:var(--mut);padding:22px 8px;font-size:14px}
 /* ===== Placa! ===== */
 #ov.pl{overflow:hidden}
+/* ===== Super Aura: vez e revelação da rodada ===== */
+.sa-esc{font-size:10px;font-weight:800;color:#FFB25E;margin-top:1px}
+#ov.sa .pop.vez{box-shadow:0 0 0 2px #FFB25E,0 0 18px rgba(255,178,94,.45);animation:saVezPulse 1.4s ease-in-out infinite}
+@keyframes saVezPulse{50%{box-shadow:0 0 0 2px #FFB25E,0 0 4px rgba(255,178,94,.2)}}
+.sa-vezbar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 12px}
+.sa-vezbar .sa-vb-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.sa-vezbar .sa-vb-t b{font-size:15px;font-weight:900}.sa-vezbar .sa-vb-t span{font-size:12px;opacity:.8}
+.sa-vezbar .sa-vez{font-size:18px}
+.sa-vezbar.eu{background:linear-gradient(90deg,#EC7000,#FF9A3C);color:#14235E;animation:saVezPulse2 1.2s ease-in-out infinite}
+.sa-vezbar.eu .sa-vb-t span{opacity:.9}
+.sa-vb-ic{font-size:24px}
+@keyframes saVezPulse2{50%{transform:scale(1.02)}}
+.sa-minha.vez button.sa-a{animation:saBtn 1.6s ease-in-out infinite}
+@keyframes saBtn{50%{box-shadow:inset 0 0 0 2px #EC7000}}
+.sa-show{position:fixed;inset:0;z-index:2000;background:rgba(8,14,40,.96);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-left,0px));color:#fff;font-family:'Montserrat',sans-serif;animation:saShIn .25s ease both;cursor:pointer}
+.sa-sh-in{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.sa-sh1{display:flex;align-items:center;gap:8px;font-size:15px;opacity:0;animation:saUp .35s ease .05s forwards}
+.sa-sh-atr{font-size:30px;font-weight:900;line-height:1.1;background:#fff;color:#14235E;border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;opacity:0;animation:saPop .45s cubic-bezier(.2,.9,.3,1.3) .3s forwards}
+.sa-sh-atr small{font-size:12px;font-weight:800;color:#EC7000;letter-spacing:.06em;margin-top:2px}
+.sa-sh-cards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;perspective:800px;margin-top:8px}
+.sa-shc{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;opacity:0;animation:saFlip .5s cubic-bezier(.2,.9,.3,1.2) calc(.9s + var(--i) * .18s) forwards}
+.sa-shc .sa-m{width:100px}
+.sa-shc .sa-m .sa-f{display:block!important}
+.sa-shc .sa-m .sa-v{font-size:15px}
+.sa-shc span{font-size:12.5px;font-weight:700;max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-shc i{position:absolute;top:-20px;font-style:normal;font-size:22px;opacity:0;animation:saPop .4s ease 2s forwards}
+.sa-shc.ganhou .sa-m{animation:saWin .6s ease 1.9s forwards}
+.sa-shc.perdeu{animation:saFlip .5s cubic-bezier(.2,.9,.3,1.2) calc(.9s + var(--i) * .18s) forwards,saDim .4s ease 1.9s forwards}
+@keyframes saWin{to{box-shadow:0 0 0 4px #F5C542,0 0 26px rgba(245,197,66,.8);transform:scale(1.1)}}
+@keyframes saDim{from{opacity:1}to{opacity:.4;transform:scale(.92)}}
+.sa-sh-res{font-size:22px;font-weight:900;display:flex;flex-direction:column;gap:2px;opacity:0;animation:saPop .45s cubic-bezier(.2,.9,.3,1.3) 2.1s forwards}
+.sa-sh-res small{font-size:13px;font-weight:600;opacity:.85}
+.sa-show.ganhei .sa-sh-res{color:#7CF2A8}.sa-show.perdi .sa-sh-res{color:#FFB25E}.sa-show.empate .sa-sh-res{color:#9DC3FF}
+.sa-sh-prox{background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px;font-size:15px;opacity:0;animation:saUp .4s ease 3s forwards}
+.sa-sh-prox b.eu{color:#FFB25E}
+.sa-sh-tap{font-size:11px;color:rgba(255,255,255,.55);opacity:0;animation:saUp .4s ease 3.4s forwards}
+@keyframes saShIn{from{opacity:0}}
+@keyframes saUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes saPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes saFlip{from{opacity:0;transform:rotateY(90deg) translateY(-10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sa-show *{animation-duration:.01s!important;animation-delay:0s!important}}
 /* ===== Simulador (festa) ===== */
 .sim-card{border:2px solid #EC7000}
 .sim-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}

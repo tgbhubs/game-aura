@@ -9,8 +9,8 @@
 
   S.MIN = 2; S.MAX = 4;
   S.DURACAO = 5 * 60 * 1000;          // tempo de partida
-  S.VEZ_MS = 30 * 1000;               // tempo para escolher; depois, o jogo escolhe pela pessoa
-  S.ESPERA_ROBO = 3200;               // robô espera a revelação da rodada anterior
+  S.VEZ_MS = 35 * 1000;               // tempo para escolher (inclui ~5 s da revelação da rodada); depois, o jogo escolhe pela pessoa
+  S.ESPERA_ROBO = 5600;               // robô espera a revelação da rodada anterior terminar
   S.SUPER = 'aura';
 
   S.ATRS = [
@@ -156,10 +156,10 @@
       venc = cand.filter(function (u) { return S.CARTAS[cartas[u]][k] === melhor; });
     }
     E.rodada++;
-    var quem = apelido(E, uid), txt = (auto ? 'Tempo esgotado: o jogo escolheu ' : quem + ' escolheu ') + a.nome + '. ';
+    var nmLev = 0, quem = apelido(E, uid), txt = (auto ? 'Tempo esgotado: o jogo escolheu ' : quem + ' escolheu ') + a.nome + '. ';
     var mesa = act.map(function (u) { return cartas[u]; });
     if (venc.length === 1) {
-      var w = venc[0], ganhas = mesa.concat(E.monte), nm = E.monte.length;
+      var w = venc[0], ganhas = mesa.concat(E.monte), nm = E.monte.length; nmLev = nm;
       E.pilhas[w] = E.pilhas[w].concat(ganhas); E.monte = [];
       E.vitR[w] = (E.vitR[w] || 0) + 1;
       var sw = E.st[w] = E.st[w] || { sup: 0, caca: 0, bolada: 0, min: 99 };
@@ -176,7 +176,7 @@
       if (!(E.pilhas[uid] || []).length) proximaVez(E);
     }
     act.forEach(function (u) { var su = E.st[u] = E.st[u] || { sup: 0, caca: 0, bolada: 0, min: 99 }; su.min = Math.min(su.min, E.pilhas[u].length); });
-    E.rev = { s: E.rodada, atr: k, por: uid, auto: !!auto, cartas: cartas, ordem: act, venc: venc.length === 1 ? venc[0] : '', empate: venc.length > 1 ? venc : [], regra: regra };
+    E.rev = { s: E.rodada, atr: k, por: uid, auto: !!auto, cartas: cartas, ordem: act, venc: venc.length === 1 ? venc[0] : '', empate: venc.length > 1 ? venc : [], regra: regra, levouMonte: venc.length === 1 ? nmLev : 0 };
     log(E, txt, { rodada: E.rodada });
     E.ultimaJogadaEm = now; E.atualizadaEm = now;
     checarFim(E, now);
